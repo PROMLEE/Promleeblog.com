@@ -1,5 +1,13 @@
 import { CustomFetch, getParams } from "../axios";
 import { MdxMeta } from "@/config/types/types";
+
+// 글 본문/메타는 180일 캐시하고, /api/revalidate/post가 revalidateTag("post-<id>")로 즉시 비운다.
+const POST_CACHE_REVALIDATE = 15552000;
+const postCacheTags = (postId: string) => [
+  `post-${postId.split("-")[0]}`,
+  "posts",
+];
+
 export const PostService = () => {
   const url = "/post";
 
@@ -79,6 +87,10 @@ export const PostService = () => {
     const response = (
       await CustomFetch(`${url}${getParams(params)}`, {
         method: "GET",
+        next: {
+          revalidate: POST_CACHE_REVALIDATE,
+          tags: postCacheTags(params.post_id),
+        },
       })
     ).body as PostResponse.GetPost;
     return response.data;
@@ -91,6 +103,10 @@ export const PostService = () => {
     const response = (
       await CustomFetch(`${url}/meta${getParams(params)}`, {
         method: "GET",
+        next: {
+          revalidate: POST_CACHE_REVALIDATE,
+          tags: postCacheTags(params.post_id),
+        },
       })
     ).body as { data: MdxMeta };
     return response.data;

@@ -49,10 +49,11 @@ const returnFetchJson = (
     const response = await fetch(baseUrl + url + query, {
       ...init,
       next: {
+        ...init?.next,
         revalidate:
           init?.next?.revalidate ??
           (process.env.NODE_ENV === "production" ? 14400 : 0),
-      }, // production 환경에서는 4시간(14400초), 그 외에는 캐시 사용 안 함(0)
+      }, // production 환경에서는 4시간(14400초), 그 외에는 캐시 사용 안 함(0). init.next의 tags 등은 유지한다
       cache:
         init?.cache ||
         (process.env.NODE_ENV === "production" ? "default" : "no-store"), // production 환경에서만 기본 캐시 사용

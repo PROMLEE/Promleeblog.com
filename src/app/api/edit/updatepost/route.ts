@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import prisma from "@/lib/prisma";
 import { createResponse } from "@/config/apiResponse";
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { google } from "googleapis";
 
 const NAVER = "https://searchadvisor.naver.com/indexnow";
@@ -22,6 +22,7 @@ export async function PATCH(req: NextRequest) {
       data: body,
     });
 
+    revalidateTag(`post-${req.id}`);
     revalidatePath(`/blog/post/${req.id}-${req.url}`);
     for (const locale of ["en", "ja", "zh"]) revalidatePath(`/${locale}/blog/post/${req.id}-${req.url}`);
 

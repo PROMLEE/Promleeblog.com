@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
     }
 
     const path = `/blog/post/${post.id}-${post.url}`;
+    revalidateTag(`post-${post.id}`);
     revalidatePath(path);
     revalidatePath("/sitemap.xml");
     for (const locale of ["en", "ja", "zh"]) {
