@@ -20,8 +20,11 @@ export async function GET(req: NextRequest) {
   //     { status: 404 },
   //   );
   // }
+  if (!id || !/^\d+$/.test(id)) {
+    return NextResponse.json({ error: `Post not found` }, { status: 404 });
+  }
   try {
-    const post = await findPostById(id ?? "0");
+    const post = await findPostById(id);
     if (!post) {
       return NextResponse.json({ error: `Post not found` }, { status: 404 });
     }
@@ -76,10 +79,6 @@ async function findPostById(id: string) {
       },
     },
   });
-
-  if (!post) {
-    throw new Error("Post not found");
-  }
 
   return post;
 }

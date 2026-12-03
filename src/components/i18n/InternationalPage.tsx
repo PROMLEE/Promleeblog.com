@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostService } from "@/config/apis";
+import { isNotFoundError } from "@/config/apis/axios";
 import { getTranslation, getTranslations } from "@/lib/i18n/translations";
 import { sourceHash } from "@/lib/i18n/source-hash";
 import { TagsService } from "@/config/apis/service/tags";
@@ -25,8 +26,7 @@ export async function loadArticle(slug: string, locale: TranslationLocale) {
   try {
     post = await PostService().getPost({ post_id: id });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Post not found"))
-      notFound();
+    if (isNotFoundError(error)) notFound();
     throw error;
   }
   if (post.lock || `${post.id}-${post.url}` !== slug) notFound();

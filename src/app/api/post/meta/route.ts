@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     ?.split("-")
     .slice(1)
     .join("-");
-  if (!id || !rest) {
+  if (!id || !rest || !/^\d+$/.test(id)) {
     return NextResponse.json(
       { error: `Post id Error id: ${id} rest: ${rest}` },
       { status: 404 },
@@ -22,8 +22,8 @@ export async function GET(req: NextRequest) {
   }
   try {
     const post = await findPostById(id);
-    if (post.url !== rest) {
-      return NextResponse.json({ error: "url error" }, { status: 405 });
+    if (!post || post.url !== rest) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
     return NextResponse.json(createResponse("Post found", post));
   } catch (error) {
@@ -47,10 +47,6 @@ async function findPostById(id: string) {
       mod_date: true,
     },
   });
-
-  if (!post) {
-    throw new Error("Post not found");
-  }
 
   return post;
 }

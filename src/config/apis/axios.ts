@@ -75,6 +75,11 @@ const returnFetchJson = (
   };
 };
 
+// CustomFetch가 4xx/5xx 응답에서 던지는 에러. status로 404를 구분한다.
+export type HttpError = Error & { status?: number };
+export const isNotFoundError = (error: unknown) =>
+  error instanceof Error && (error as HttpError).status === 404;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getParams = (params: Record<string, any>) => {
   return "?" + new URLSearchParams(params).toString();
@@ -90,7 +95,9 @@ export const CustomFetch = returnFetchJson({
     },
     response: async (response) => {
       if (response.status >= 400) {
-        throw await response.text().then(Error);
+        const error = new Error(await response.text()) as HttpError;
+        error.status = response.status;
+        throw error;
       }
       return response;
     },
