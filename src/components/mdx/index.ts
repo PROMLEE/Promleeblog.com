@@ -32,6 +32,7 @@ import {
   Toggle,
 } from "@/components/mdx/customtags";
 import Pre from "./pretags";
+import DeviceHighlight from "./DeviceHighlight";
 import { AdSlots, AdSlotsDev } from "../ads/adslots";
 
 export const Components = (isDev?: boolean) => {
@@ -66,6 +67,7 @@ export const Components = (isDev?: boolean) => {
     Ybox,
     MathBox,
     Toggle,
+    DeviceHighlight,
     ...(isDev ? AdSlotsDev : AdSlots),
   };
 };
