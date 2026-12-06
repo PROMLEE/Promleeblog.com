@@ -287,3 +287,57 @@ html {
     @apply text-text;
   }
 }
+
+/* Store cards used in pickle-03 MDX (App Store / Google Play). */
+.pkl-store-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.pkl-store-card {
+  border: 1px solid rgba(var(--text), 0.2);
+  border-radius: 14px;
+  background: rgba(var(--foreground), 0.35);
+}
+.pkl-store-card a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  color: rgb(var(--text-foreground));
+  text-decoration: none;
+}
+.pkl-store-card a:hover {
+  color: rgb(var(--text-foreground));
+}
+.pkl-store-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  flex: none;
+}
+.pkl-store-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.pkl-store-name {
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.pkl-store-sub {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.pkl-store-btn {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(var(--text));
+  color: rgb(var(--foreground));
+  font-size: 14px;
+  font-weight: 700;
+}
