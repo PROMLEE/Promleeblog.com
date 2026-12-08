@@ -13,6 +13,10 @@ import { LocalizedDate } from "@/components/LocalizeDate";
 import ViewIncrement from "@/components/mdx/viewIncrement";
 import AdComponent from "@/components/ads/adsense";
 
+import ArticleJsonLd from "@/components/posts/ArticleJsonLd";
+import { languageCode } from "@/lib/i18n/metadata";
+import { ImageUrl } from "@/lib/PostUtils/getImageUrl";
+import { localizePath, siteUrl } from "@/lib/i18n/routing";
 import type { Locale } from "@/lib/i18n/routing";
 export default function ArticleContent({
   markdownsource,
@@ -25,8 +29,25 @@ export default function ArticleContent({
   notice?: React.ReactNode;
   originalContent?: string;
 }) {
+  const canonicalUrl =
+    siteUrl +
+    localizePath(`/blog/post/${markdownsource.id}-${markdownsource.url}`, locale);
   return (
     <>
+      <ArticleJsonLd
+        headline={markdownsource.nameko}
+        description={markdownsource.desc}
+        url={canonicalUrl}
+        inLanguage={languageCode(locale)}
+        datePublished={markdownsource.init_date}
+        dateModified={markdownsource.mod_date}
+        image={
+          markdownsource.thumbnail_url
+            ? ImageUrl(markdownsource.thumbnail_url)
+            : undefined
+        }
+        authorName="Promlee"
+      />
       <ViewIncrement postId={String(markdownsource.id)} />
       <Toup />
       <Suspense fallback={<Loading />}>
