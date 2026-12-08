@@ -7,6 +7,7 @@ type ArticleJsonLdProps = {
   dateModified?: string;
   image?: string;
   authorName: string;
+  authorUrl?: string;
 };
 
 // Server-rendered BlogPosting JSON-LD. Escaping "<" keeps the payload from closing the script tag.
@@ -19,6 +20,7 @@ export default function ArticleJsonLd({
   dateModified,
   image,
   authorName,
+  authorUrl,
 }: ArticleJsonLdProps) {
   const data = {
     "@context": "https://schema.org",
@@ -31,7 +33,11 @@ export default function ArticleJsonLd({
     datePublished,
     ...(dateModified ? { dateModified } : {}),
     ...(image ? { image } : {}),
-    author: { "@type": "Person", name: authorName },
+    author: {
+      "@type": "Person",
+      name: authorName,
+      ...(authorUrl ? { url: authorUrl } : {}),
+    },
   };
 
   return (

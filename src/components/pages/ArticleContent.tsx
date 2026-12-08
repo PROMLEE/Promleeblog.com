@@ -44,9 +44,10 @@ export default function ArticleContent({
         image={
           markdownsource.thumbnail_url
             ? ImageUrl(markdownsource.thumbnail_url)
-            : undefined
+            : `${siteUrl}/icons/android-chrome-512x512.png`
         }
         authorName="Promlee"
+        authorUrl={siteUrl + localizePath("/aboutme", locale)}
       />
       <ViewIncrement postId={String(markdownsource.id)} />
       <Toup />
