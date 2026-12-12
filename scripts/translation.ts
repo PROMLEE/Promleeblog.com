@@ -88,7 +88,7 @@ async function refreshLivePages() {
   const token = process.env.REVALIDATION_TOKEN;
   if (!url || !token) {
     console.log(
-      "No revalidation endpoint is configured; the page cache will refresh within 60 seconds.",
+      "No revalidation endpoint is configured; the page cache will not refresh until the weekly revalidation or a call to /api/revalidate/post. Set REVALIDATION_URL and REVALIDATION_TOKEN to refresh immediately.",
     );
     return;
   }
@@ -110,7 +110,7 @@ async function refreshLivePages() {
     console.log("Live article, home pages, and sitemaps refreshed.");
   } catch (error) {
     console.warn(
-      "Translation is published in the database, but immediate cache refresh failed; it will refresh within 60 seconds.",
+      "Translation is published in the database, but immediate cache refresh failed; the page will not refresh until the weekly revalidation or a call to /api/revalidate/post.",
       error,
     );
   }
