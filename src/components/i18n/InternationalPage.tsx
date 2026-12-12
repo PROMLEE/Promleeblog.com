@@ -124,6 +124,14 @@ export default async function InternationalPage({
             </p>
           ) : undefined
         }
+        originalNotice={
+          <p className="my-4 rounded border p-3 text-sm">
+            {t.koreanOriginal}{" "}
+            <Link href={original} className="underline">
+              {t.readOriginal}
+            </Link>
+          </p>
+        }
       />
     );
   }

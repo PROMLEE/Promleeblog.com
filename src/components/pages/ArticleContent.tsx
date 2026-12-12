@@ -22,11 +22,13 @@ export default function ArticleContent({
   markdownsource,
   locale = "ko",
   notice,
+  originalNotice,
   originalContent,
 }: {
   markdownsource: PostResponse.GetPost["data"];
   locale?: Locale;
   notice?: React.ReactNode;
+  originalNotice?: React.ReactNode;
   originalContent?: string;
 }) {
   const canonicalUrl =
@@ -64,6 +66,7 @@ export default function ArticleContent({
         <div className="mb-5 ml-auto text-right">
           📅 <LocalizedDate isoString={markdownsource.init_date} />
         </div>
+        {originalNotice}
         <AdComponent
           adSlot="7985984960"
           adFormat="fluid"
