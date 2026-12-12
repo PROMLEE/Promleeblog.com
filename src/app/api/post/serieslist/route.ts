@@ -35,7 +35,7 @@ import { NextResponse, NextRequest } from "next/server";
  *                      }
  *                   ]
  *               message: "Series List found"
- *       405:
+ *       404:
  *         description: Series List not found
  */
 export async function GET(req: NextRequest) {
@@ -43,14 +43,13 @@ export async function GET(req: NextRequest) {
   if (!subjecturl)
     return NextResponse.json({ error: "Series name Error" }, { status: 404 });
   try {
-    return NextResponse.json(
-      createResponse("Series List found", await getSeriesList(subjecturl)),
-    );
+    const seriesList = await getSeriesList(subjecturl);
+    if (!seriesList)
+      return NextResponse.json({ error: "Subject not found" }, { status: 404 });
+    return NextResponse.json(createResponse("Series List found", seriesList));
   } catch (error) {
-    return NextResponse.json(
-      { error: error || "Series List not Found" },
-      { status: 405 },
-    );
+    console.error(error);
+    return NextResponse.json({ error: "Series List error" }, { status: 500 });
   }
 }
 
@@ -65,9 +64,7 @@ async function getSeriesList(subjecturl: string) {
     },
   });
 
-  if (!subject) {
-    throw new Error("Subject not found");
-  }
+  if (!subject) return null;
 
   const seriesList = {
     nameko: subject.nameko,

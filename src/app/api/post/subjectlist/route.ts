@@ -34,7 +34,7 @@ import { NextResponse, NextRequest } from "next/server";
  *                      }
  *                   ]
  *               message: "Subject List found"
- *       405:
+ *       404:
  *         description: Subject List not found
  */
 export async function GET(req: NextRequest) {
@@ -42,13 +42,20 @@ export async function GET(req: NextRequest) {
   if (!categoryurl)
     return NextResponse.json({ error: "Category name Error" }, { status: 404 });
   try {
+    const subjectList = await getSubjectList(categoryurl);
+    if (!subjectList)
+      return NextResponse.json(
+        { error: "Category not found" },
+        { status: 404 },
+      );
     return NextResponse.json(
-      createResponse("Subject List found", await getSubjectList(categoryurl)),
+      createResponse("Subject List found", subjectList),
     );
   } catch (error) {
+    console.error(error);
     return NextResponse.json(
-      { error: error || "Subject List not Found" },
-      { status: 405 },
+      { error: "Subject List error" },
+      { status: 500 },
     );
   }
 }
@@ -66,9 +73,7 @@ async function getSubjectList(categoryurl: string) {
     },
   });
 
-  if (!category) {
-    throw new Error("Category not found");
-  }
+  if (!category) return null;
 
   const subjectList = {
     name: category.name,
