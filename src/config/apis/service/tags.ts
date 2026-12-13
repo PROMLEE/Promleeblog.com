@@ -1,4 +1,5 @@
 import { CustomFetch, getParams } from "../axios";
+import { POST_LIST_TAG, SIX_MONTHS } from "@/config/cache";
 
 export const TagsService = () => {
   const url = "/tags";
@@ -9,7 +10,10 @@ export const TagsService = () => {
    */
   const getTags = async (params: TagsRequest.GetTags) => {
     const response = (
-      await CustomFetch(`${url}${getParams(params)}`, { method: "GET" })
+      await CustomFetch(`${url}${getParams(params)}`, {
+        method: "GET",
+        next: { revalidate: SIX_MONTHS, tags: [POST_LIST_TAG] },
+      })
     ).body as TagsResponse.GetTags;
     return response.data;
   };
@@ -47,6 +51,7 @@ export const TagsService = () => {
     const response = (
       await CustomFetch(`${url}/postlink${getParams(params)}`, {
         method: "GET",
+        next: { revalidate: SIX_MONTHS, tags: [POST_LIST_TAG] },
       })
     ).body as TagsResponse.GetPostLink;
     return response.data;

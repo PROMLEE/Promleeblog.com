@@ -1,5 +1,6 @@
 import { CustomFetch, getParams } from "../axios";
 import { MdxMeta } from "@/config/types/types";
+import { POST_LIST_TAG, SIX_MONTHS } from "@/config/cache";
 
 // 글 본문/메타는 180일 캐시하고, /api/revalidate/post가 revalidateTag("post-<id>")로 즉시 비운다.
 const POST_CACHE_REVALIDATE = 15552000;
@@ -20,7 +21,10 @@ export const PostService = () => {
     //   `${url}/categorylist`,
     // )) as PostResponse.GetCategoryList;
     const response = (
-      await CustomFetch(`${url}/categorylist`, { method: "GET" })
+      await CustomFetch(`${url}/categorylist`, {
+        method: "GET",
+        next: { revalidate: SIX_MONTHS, tags: [POST_LIST_TAG] },
+      })
     ).body as PostResponse.GetCategoryList;
     return response.data;
   };
@@ -33,6 +37,7 @@ export const PostService = () => {
     const response = (
       await CustomFetch(`${url}/subjectlist${getParams(params)}`, {
         method: "GET",
+        next: { revalidate: SIX_MONTHS, tags: [POST_LIST_TAG] },
       })
     ).body as PostResponse.GetSubjectList;
     return response.data;
@@ -46,6 +51,7 @@ export const PostService = () => {
     const response = (
       await CustomFetch(`${url}/serieslist${getParams(params)}`, {
         method: "GET",
+        next: { revalidate: SIX_MONTHS, tags: [POST_LIST_TAG] },
       })
     ).body as PostResponse.GetSeriesList;
     return response.data;
@@ -59,9 +65,9 @@ export const PostService = () => {
     const response = (
       await CustomFetch(`${url}/links`, {
         method: "GET",
-        next: { revalidate: 600 },
+        next: { revalidate: SIX_MONTHS, tags: [POST_LIST_TAG] },
       })
-    ).body as PostResponse.GetLinks; // 10분
+    ).body as PostResponse.GetLinks; // 6개월. 글 변경 시 POST_LIST_TAG로 즉시 비운다
     return response.data;
   };
 

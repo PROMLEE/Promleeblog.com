@@ -2,6 +2,9 @@ import Link from "next/link";
 import { GenerateMeta } from "@/lib/PostUtils/GenerateMeta_category";
 import { PostService } from "@/config/apis";
 
+// 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
+export const revalidate = 15552000;
+
 export async function generateMetadata() {
   const source: PostResponse.GetSeriesList["data"] = {
     nameko: "All Categories",
