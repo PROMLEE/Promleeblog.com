@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import type { TranslationLocale } from "./routing";
@@ -76,12 +77,22 @@ export async function getTranslation(
   return row ? toTranslation(row) : null;
 }
 
-export async function getTranslations(locale: TranslationLocale) {
-  const rows = await prisma.postTranslation.findMany({
-    where: { locale, status: "published" },
-    orderBy: { post_id: "asc" },
-    select: summarySelect,
-  });
+// 목록(홈, 블로그 목록·카테고리·태그, 사이트맵)이 쓰는 요약. 캐시 태그 "translations"는
+// /api/revalidate/post가 번역 발행 때 비운다. 목록 페이지가 ISR로 캐시되어도 갱신된다.
+const loadTranslationSummaries = unstable_cache(
+  async (locale: TranslationLocale) => {
+    const rows = await prisma.postTranslation.findMany({
+      where: { locale, status: "published" },
+      orderBy: { post_id: "asc" },
+      select: summarySelect,
+    });
+    return rows.map(toSummary);
+  },
+  ["translation-summaries"],
+  { tags: ["translations"], revalidate: 604800 },
+);
 
-  return new Map(rows.map((row) => [row.post_id.toString(), toSummary(row)]));
+export async function getTranslations(locale: TranslationLocale) {
+  const summaries = await loadTranslationSummaries(locale);
+  return new Map(summaries.map((summary) => [summary.post_id, summary]));
 }

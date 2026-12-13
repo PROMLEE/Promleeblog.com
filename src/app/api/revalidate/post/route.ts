@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
     revalidateTag(`post-${post.id}`);
     revalidatePath(path);
     revalidatePath("/sitemap.xml");
+    // 번역 목록 데이터(홈, 블로그 목록·카테고리·태그, 사이트맵)를 비운다. 경로로는 목록 페이지를 다 지정할 수 없다.
+    revalidateTag("translations");
     for (const locale of ["en", "ja", "zh"]) {
       revalidatePath(`/${locale}${path}`);
       revalidatePath(`/${locale}`);
