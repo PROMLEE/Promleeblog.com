@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { createResponse } from "@/config/apiResponse";
 import { NextRequest, NextResponse } from "next/server";
 import { google } from "googleapis";
+import { requestPostRevalidation } from "@/lib/postRevalidation";
 
 const NAVER = "https://searchadvisor.naver.com/indexnow";
 const BING = "https://www.bing.com/indexnow";
@@ -38,6 +39,19 @@ export async function POST(req: NextRequest) {
           tag_id: tags[i],
         },
       });
+    }
+    try {
+      await requestPostRevalidation(req.id);
+    } catch (error) {
+      console.error("Remote post revalidation failed", error);
+      return NextResponse.json(
+        {
+          error:
+            "글은 저장됐지만 운영 서버 캐시 갱신에 실패했습니다. 환경변수와 운영 서버 상태를 확인해주세요.",
+          saved: true,
+        },
+        { status: 502 },
+      );
     }
     const query = `?url=https://www.promleeblog.com/blog/post/${req.id}-${req.url}&key=${KEY}`;
     console.log({ query });

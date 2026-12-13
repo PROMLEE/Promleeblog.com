@@ -5,8 +5,8 @@ import InternationalPage, {
 import { isTranslationLocale } from "@/lib/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; path?: string[] }> };
-// 1주일. 글 수정·번역 발행은 /api/revalidate/post가 해당 경로와 번역 목록("translations" 태그)을 즉시 갱신한다.
-export const revalidate = 604800;
+// 6개월. 글 수정·번역 발행은 /api/revalidate/post가 해당 경로, 목록 태그("post-lists"), 번역 목록 태그("translations")를 즉시 갱신한다.
+export const revalidate = 15552000;
 // generateStaticParams가 없으면 빌드가 이 라우트를 동적(ƒ)으로 표시해 매 요청 렌더링한다.
 // 빈 목록으로 두면 빌드 때 만들지 않고, 첫 요청부터 ISR로 캐시한다.
 export const dynamicParams = true;

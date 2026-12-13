@@ -89,7 +89,7 @@ const loadTranslationSummaries = unstable_cache(
     return rows.map(toSummary);
   },
   ["translation-summaries"],
-  { tags: ["translations"], revalidate: 604800 },
+  { tags: ["translations"], revalidate: 15552000 },
 );
 
 export async function getTranslations(locale: TranslationLocale) {

@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { PostService } from "@/config/apis";
 import { isNotFoundError } from "@/config/apis/axios";
 
-export const revalidate = 172800; // 2 days
+// 6개월. 글 저장 때 /api/revalidate/post가 해당 경로와 post-<id> 태그를 비운다.
+export const revalidate = 15552000;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
