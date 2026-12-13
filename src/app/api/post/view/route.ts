@@ -37,11 +37,11 @@ import { NextRequest, NextResponse } from "next/server";
  */
 export async function PATCH(req: NextRequest) {
   const body = await req.json();
-  console.log(body);
   try {
     await prisma.post.update({
       where: { id: body.post_id },
       data: { view: { increment: 1 } },
+      select: { id: true },
     });
     return NextResponse.json(createResponse("Post ViewCount + 1"));
   } catch (error) {
