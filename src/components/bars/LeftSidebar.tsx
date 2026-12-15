@@ -72,7 +72,7 @@ const LeftSidebarComp = () => {
               key={index}
               id={post.id}
               url={post.url}
-              nameko={post.nameko}
+              nameko={seriesPostTitle(post, locale)}
               index={index}
             />
           ))}

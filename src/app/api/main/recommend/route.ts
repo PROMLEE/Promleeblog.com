@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
 }
 
 async function getRecommendPosts(take: number) {
-  const post = await prisma.post.findMany({
+  const posts = await prisma.post.findMany({
     take,
     orderBy: {
       init_date: "desc",
@@ -34,7 +34,14 @@ async function getRecommendPosts(take: number) {
       url: true,
       name: true,
       nameko: true,
+      translations: {
+        where: { status: "published" },
+        select: { locale: true, title: true },
+      },
     },
   });
-  return post;
+  return posts.map(({ translations, ...post }) => ({
+    ...post,
+    titles: Object.fromEntries(translations.map((t) => [t.locale, t.title])),
+  }));
 }
