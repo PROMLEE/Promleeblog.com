@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { MainService } from "@/config/apis";
+import { getSeriesOfPost } from "@/components/posts/seriesOfPost";
+import { stripLocale } from "@/lib/i18n/routing";
 import { usePathname } from "next/navigation";
 import { PostLink } from "./PostLink";
 
 const LeftSidebarComp = () => {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname());
   const [recommend, setRecommend] = useState<MainResponse.GetRecommend["data"]>(
     [],
   );
@@ -23,26 +25,18 @@ const LeftSidebarComp = () => {
 
   useEffect(() => {
     if (pathname.startsWith("/blog/post")) {
-      MainService()
-        .getSeriesFromPostId({
-          postid: pathname.split("/")[3].split("-")[0],
-        })
-        .then((data) => {
-          setSeries(data);
-        });
+      getSeriesOfPost(pathname.split("/")[3].split("-")[0]).then((data) => {
+        setSeries(data);
+      });
     } else {
-      MainService()
-        .getSeriesFromPostId({
-          postid: "112",
-        })
-        .then((data) => {
-          setSeries(data);
-        });
+      getSeriesOfPost("112").then((data) => {
+        setSeries(data);
+      });
     }
   }, [pathname]);
 
   return (
-    <div className="related leftsidebar block md:hidden xl:block">
+    <div className="related leftsidebar block">
       {series && series.Post.length > 0 && (
         <div className="mt-4 w-full px-2">
           <h2 className="text-text-foreground mb-3 text-sm">{series.nameko}</h2>

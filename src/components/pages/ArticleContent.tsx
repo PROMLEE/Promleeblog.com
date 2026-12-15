@@ -7,6 +7,11 @@ import { Todown } from "@/components/buttons/Todown";
 import { MdxBody } from "@/components/posts/MdxBody";
 import { MdxHeader } from "@/components/posts/MdxHeader";
 import { BreadCrumb } from "@/components/posts/BreadCrumb";
+import {
+  MobileSeriesList,
+  MobileSeriesNav,
+} from "@/components/posts/MobileSeriesList";
+import { taxonomyName } from "@/lib/i18n/taxonomy";
 import { Loading } from "@/components/Loading";
 import Giscus from "@/components/posts/Giscus";
 import { LocalizedDate } from "@/components/LocalizeDate";
@@ -67,6 +72,15 @@ export default function ArticleContent({
           📅 <LocalizedDate isoString={markdownsource.init_date} />
         </div>
         {originalNotice}
+        <MobileSeriesList
+          postId={markdownsource.id}
+          seriesTitle={
+            locale === "ko"
+              ? markdownsource.Series.nameko
+              : taxonomyName(markdownsource.Series, locale)
+          }
+          locale={locale}
+        />
         <AdComponent
           adSlot="7985984960"
           adFormat="fluid"
@@ -80,6 +94,7 @@ export default function ArticleContent({
             locale={locale}
           />
         </div>
+        <MobileSeriesNav postId={markdownsource.id} locale={locale} />
         {locale === "ko" && (
           <div className="my-8">
             <AppPromoCard appId={pickPromoApp(markdownsource)} />
