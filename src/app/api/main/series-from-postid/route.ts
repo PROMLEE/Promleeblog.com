@@ -51,6 +51,10 @@ async function getSeriesList(postid: string) {
           url: true,
           name: true,
           nameko: true,
+          translations: {
+            where: { status: "published" },
+            select: { locale: true, title: true },
+          },
         },
       },
     },
@@ -60,5 +64,11 @@ async function getSeriesList(postid: string) {
     throw new Error("Series List error");
   }
 
-  return series;
+  return {
+    nameko: series.nameko,
+    Post: series.Post.map(({ translations, ...post }) => ({
+      ...post,
+      titles: Object.fromEntries(translations.map((t) => [t.locale, t.title])),
+    })),
+  };
 }

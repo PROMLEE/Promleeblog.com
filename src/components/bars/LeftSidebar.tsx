@@ -2,13 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { MainService } from "@/config/apis";
-import { getSeriesOfPost } from "@/components/posts/seriesOfPost";
+import {
+  getSeriesOfPost,
+  seriesPostTitle,
+} from "@/components/posts/seriesOfPost";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { stripLocale } from "@/lib/i18n/routing";
 import { usePathname } from "next/navigation";
 import { PostLink } from "./PostLink";
 
 const LeftSidebarComp = () => {
   const pathname = stripLocale(usePathname());
+  const locale = useLocale();
   const [recommend, setRecommend] = useState<MainResponse.GetRecommend["data"]>(
     [],
   );
@@ -46,7 +51,7 @@ const LeftSidebarComp = () => {
                 key={index}
                 id={post.id}
                 url={post.url}
-                nameko={post.nameko}
+                nameko={seriesPostTitle(post, locale)}
                 index={index}
               />
             ))}

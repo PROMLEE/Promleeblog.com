@@ -58,6 +58,8 @@ namespace MainResponse {
     url: string;
     name: string;
     nameko: string;
+    // Published translation titles, present on series-from-postid only.
+    titles?: { en?: string; ja?: string; zh?: string };
   }
 }
 

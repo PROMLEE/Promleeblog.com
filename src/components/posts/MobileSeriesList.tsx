@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { localizePath, type Locale } from "@/lib/i18n/routing";
-import { getSeriesOfPost } from "@/components/posts/seriesOfPost";
+import {
+  getSeriesOfPost,
+  seriesPostTitle,
+} from "@/components/posts/seriesOfPost";
 
 // Mobile/tablet only (below Tailwind xl). The desktop sidebar keeps its own copy.
 const navLabels: Record<Locale, { prev: string; next: string; aria: string }> =
@@ -32,10 +35,6 @@ function useSeriesPosts(postId: number | string) {
     };
   }, [postId]);
   return posts;
-}
-
-function postTitle(post: SeriesPost, locale: Locale) {
-  return locale === "ko" ? post.nameko : post.name || post.nameko;
 }
 
 function postHref(post: SeriesPost, locale: Locale) {
@@ -77,7 +76,7 @@ export function MobileSeriesList({ postId, seriesTitle, locale }: Props) {
       </summary>
       <ol className="flex flex-col gap-0.5 px-2 pb-2">
         {posts.map((post, index) => {
-          const title = postTitle(post, locale);
+          const title = seriesPostTitle(post, locale);
           const base =
             "flex items-start gap-2 rounded-md px-2 py-1.5 text-xs leading-snug";
           if (index === current) {
@@ -135,7 +134,7 @@ export function MobileSeriesNav({
             ← {labels.prev}
           </span>
           <span className="line-clamp-2 font-bold">
-            {postTitle(prev, locale)}
+            {seriesPostTitle(prev, locale)}
           </span>
         </Link>
       ) : (
@@ -151,7 +150,7 @@ export function MobileSeriesNav({
             {labels.next} →
           </span>
           <span className="line-clamp-2 font-bold">
-            {postTitle(next, locale)}
+            {seriesPostTitle(next, locale)}
           </span>
         </Link>
       ) : (
