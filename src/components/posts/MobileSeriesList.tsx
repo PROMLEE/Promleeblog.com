@@ -53,7 +53,11 @@ export function MobileSeriesList({ postId, seriesTitle, locale }: Props) {
   if (posts.length < 2 || current < 0) return null;
 
   return (
-    <details className="group border-border my-4 w-full rounded-lg border xl:hidden">
+    <details
+      className={`group border-border my-4 w-full rounded-lg border ${
+        locale === "ko" ? "xl:hidden" : ""
+      }`}
+    >
       <summary className="text-text-foreground flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm select-none [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 truncate">
           📚 {seriesTitle}{" "}
