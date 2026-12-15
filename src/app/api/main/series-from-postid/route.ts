@@ -41,7 +41,11 @@ async function getSeriesList(postid: string) {
       id: post.series_id,
     },
     select: {
+      name: true,
       nameko: true,
+      name_en: true,
+      name_ja: true,
+      name_zh: true,
       Post: {
         orderBy: {
           series_no: "asc",
@@ -65,7 +69,11 @@ async function getSeriesList(postid: string) {
   }
 
   return {
+    name: series.name,
     nameko: series.nameko,
+    name_en: series.name_en,
+    name_ja: series.name_ja,
+    name_zh: series.name_zh,
     Post: series.Post.map(({ translations, ...post }) => ({
       ...post,
       titles: Object.fromEntries(translations.map((t) => [t.locale, t.title])),

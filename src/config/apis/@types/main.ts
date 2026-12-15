@@ -14,7 +14,11 @@ namespace MainResponse {
 
   export interface GetSeriesFromPostId extends Shared.SuccessResponse {
     data: {
+      name: string;
       nameko: string;
+      name_en?: string | null;
+      name_ja?: string | null;
+      name_zh?: string | null;
       Post: SimplePostType[];
     };
   }

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { localizePath, stripLocale } from "@/lib/i18n/routing";
 
 interface PostLinkProps {
   id: string;
@@ -11,13 +13,14 @@ interface PostLinkProps {
 }
 
 export const PostLink = ({ id, url, nameko, index }: PostLinkProps) => {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname());
+  const locale = useLocale();
   const currentPath = `/blog/post/${id}-${url}`;
   const isActive = pathname === currentPath;
 
   return (
     <Link
-      href={currentPath}
+      href={localizePath(currentPath, locale)}
       className={`group relative my-0.5 w-full rounded-lg p-1.5 transition-all duration-300 ease-in-out ${
         isActive
           ? "bg-amber-50 dark:bg-amber-950/30"

@@ -42,7 +42,7 @@ export default function SiteLayout({
           <Theme>
             <Providers>
               <Navbar />
-              {locale === "ko" && <XlLeftSidebar />}
+              <XlLeftSidebar />
               <div
                 className={
                   "bg-background w-full scroll-smooth px-10 focus:scroll-smooth md:min-h-[100vh] md:w-5/6 xl:w-3/5"
