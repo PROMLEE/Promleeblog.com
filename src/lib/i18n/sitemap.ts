@@ -13,6 +13,20 @@ import {
 import { languageCode, pageLanguages } from "./metadata";
 import { tagPath, taxonomyName } from "./taxonomy";
 
+export const STATIC_PAGE_LASTMOD = "2026-12-18T00:00:00.000Z";
+
+export function pickLatestDate(
+  ...values: Array<string | Date | null | undefined>
+): string | undefined {
+  let maxMs = -Infinity;
+  for (const value of values) {
+    if (value === null || value === undefined) continue;
+    const ms = value instanceof Date ? value.getTime() : Date.parse(value);
+    if (Number.isFinite(ms) && ms > maxMs) maxMs = ms;
+  }
+  return Number.isFinite(maxMs) ? new Date(maxMs).toISOString() : undefined;
+}
+
 export async function localizedSitemap(
   onlyLocale?: Locale,
 ): Promise<MetadataRoute.Sitemap> {
@@ -24,16 +38,80 @@ export async function localizedSitemap(
   const maps = new Map(
     translationLocales.map((locale, index) => [locale, translationMaps[index]]),
   );
+
+  const emptyLocaleRecord = (): Record<Locale, string | undefined> => ({
+    ko: undefined,
+    en: undefined,
+    ja: undefined,
+    zh: undefined,
+  });
+  const localeLatest = emptyLocaleRecord();
+  const categoryLatest = new Map<string, Record<Locale, string | undefined>>();
+  const subjectLatest = new Map<string, Record<Locale, string | undefined>>();
+  const updateLatest = (
+    record: Record<Locale, string | undefined>,
+    locale: Locale,
+    value: string | null | undefined,
+  ) => {
+    const latest = pickLatestDate(record[locale], value);
+    if (latest) record[locale] = latest;
+  };
+
+  for (const category of categories) {
+    let categoryRecord = categoryLatest.get(category.url);
+    if (!categoryRecord) {
+      categoryRecord = emptyLocaleRecord();
+      categoryLatest.set(category.url, categoryRecord);
+    }
+    for (const subject of category.Subject) {
+      const subjectKey = `${category.url}/${subject.url}`;
+      let subjectRecord = subjectLatest.get(subjectKey);
+      if (!subjectRecord) {
+        subjectRecord = emptyLocaleRecord();
+        subjectLatest.set(subjectKey, subjectRecord);
+      }
+      for (const series of subject.Series)
+        for (const post of series.Post) {
+          if (post.lock) continue;
+          updateLatest(categoryRecord, "ko", post.mod_date);
+          updateLatest(subjectRecord, "ko", post.mod_date);
+          updateLatest(localeLatest, "ko", post.mod_date);
+          const postId = String(post.id);
+          for (const locale of translationLocales) {
+            const translation = maps.get(locale)?.get(postId);
+            if (!translation) continue;
+            updateLatest(categoryRecord, locale, translation.reviewed_at);
+            updateLatest(subjectRecord, locale, translation.reviewed_at);
+            updateLatest(localeLatest, locale, translation.reviewed_at);
+          }
+        }
+    }
+  }
+
   const entries = new Map<string, MetadataRoute.Sitemap[number]>();
-  const addPage = (path: string) => {
+  const addPage = (
+    path: string,
+    getLastModified?: (locale: Locale) => string | undefined,
+  ) => {
     const languages = pageLanguages(path);
     for (const locale of onlyLocale ? [onlyLocale] : locales) {
       const url = siteUrl + localizePath(path, locale);
-      entries.set(url, { url, alternates: { languages } });
+      const lastModified = getLastModified?.(locale);
+      entries.set(url, {
+        url,
+        alternates: { languages },
+        ...(lastModified ? { lastModified } : {}),
+      });
     }
   };
-  for (const path of ["/", "/blog", "/aboutme", "/sitemap-tree", "/projects"])
-    addPage(path);
+  for (const path of ["/", "/blog", "/aboutme", "/sitemap-tree", "/projects"]) {
+    const fixed = path === "/aboutme" || path === "/projects";
+    addPage(path, (locale) =>
+      fixed
+        ? STATIC_PAGE_LASTMOD
+        : localeLatest[locale] || STATIC_PAGE_LASTMOD,
+    );
+  }
   for (const tag of tags) {
     const languages = Object.fromEntries([
       ...locales.map((locale) => [
@@ -50,13 +128,32 @@ export async function localizedSitemap(
       const url =
         siteUrl +
         localizePath(tagPath(tag.id, taxonomyName(tag, locale)), locale);
-      entries.set(url, { url, alternates: { languages } });
+      entries.set(url, {
+        url,
+        alternates: { languages },
+        lastModified:
+          tag.latest_mod_date || localeLatest[locale] || STATIC_PAGE_LASTMOD,
+      });
     }
   }
   for (const category of categories) {
-    addPage(`/blog/${category.url}`);
+    addPage(
+      `/blog/${category.url}`,
+      (locale) =>
+        categoryLatest.get(category.url)?.[locale] ||
+        localeLatest[locale] ||
+        STATIC_PAGE_LASTMOD,
+    );
     for (const subject of category.Subject) {
-      addPage(`/blog/${category.url}/${subject.url}`);
+      const subjectKey = `${category.url}/${subject.url}`;
+      addPage(
+        `/blog/${category.url}/${subject.url}`,
+        (locale) =>
+          subjectLatest.get(subjectKey)?.[locale] ||
+          categoryLatest.get(category.url)?.[locale] ||
+          localeLatest[locale] ||
+          STATIC_PAGE_LASTMOD,
+      );
       for (const series of subject.Series)
         for (const post of series.Post) {
           if (post.lock) continue;
@@ -70,20 +167,21 @@ export async function localizedSitemap(
               languages[languageCode(locale)] =
                 siteUrl + localizePath(path, locale);
           for (const locale of onlyLocale ? [onlyLocale] : locales) {
-            if (locale !== "ko" && !maps.get(locale)?.has(String(post.id)))
-              continue;
+            const translation =
+              locale === "ko"
+                ? undefined
+                : maps.get(locale)?.get(String(post.id));
+            if (locale !== "ko" && !translation) continue;
             const url = siteUrl + localizePath(path, locale);
             entries.set(url, {
               url,
               alternates: { languages },
-              ...(locale === "ko"
-                ? post.mod_date
-                  ? { lastModified: post.mod_date }
-                  : {}
-                : {
-                    lastModified: maps.get(locale)!.get(String(post.id))!
-                      .reviewed_at,
-                  }),
+              lastModified:
+                locale === "ko"
+                  ? post.mod_date || localeLatest.ko || STATIC_PAGE_LASTMOD
+                  : translation!.reviewed_at ||
+                    localeLatest[locale] ||
+                    STATIC_PAGE_LASTMOD,
             });
           }
         }

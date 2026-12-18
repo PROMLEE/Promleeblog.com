@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PostService } from "@/config/apis";
 import { isNotFoundError } from "@/config/apis/axios";
+import { NOT_FOUND_COPY } from "@/lib/i18n/notFound";
 
 // 6개월. 글 저장 때 /api/revalidate/post가 해당 경로와 post-<id> 태그를 비운다.
 export const revalidate = 15552000;
@@ -37,10 +38,18 @@ export async function generateMetadata(props: {
       post_id: params.post,
     });
   } catch (error) {
-    if (isNotFoundError(error)) notFound();
+    if (isNotFoundError(error))
+      return {
+        title: NOT_FOUND_COPY.ko.title,
+        robots: { index: false, follow: true },
+      };
     throw error;
   }
-  if (markdownsource.lock) notFound();
+  if (markdownsource.lock)
+    return {
+      title: NOT_FOUND_COPY.ko.title,
+      robots: { index: false, follow: true },
+    };
   return articleMetadata(markdownsource, params.post, "ko");
 }
 

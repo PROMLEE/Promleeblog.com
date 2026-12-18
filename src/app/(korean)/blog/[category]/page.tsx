@@ -5,6 +5,7 @@ import { GenerateMeta } from "@/lib/PostUtils/GenerateMeta_category";
 import { PostService } from "@/config/apis";
 import AdComponent from "@/components/ads/adsense";
 import { notFound } from "next/navigation";
+import { NOT_FOUND_COPY } from "@/lib/i18n/notFound";
 
 // 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
 export const revalidate = 15552000;
@@ -19,14 +20,17 @@ type Props = { params: Promise<{ category: string }> };
 // getLinks()는 post-lists 태그로 캐시되며, React.cache로 metadata와 page가 한 번만 조회한다.
 const loadCategory = cache(async (categoryUrl: string) => {
   const links = await PostService().getLinks();
-  const category = links.find((item) => item.url === categoryUrl);
-  if (!category) notFound();
-  return category;
+  return links.find((item) => item.url === categoryUrl);
 });
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const category = await loadCategory(params.category);
+  if (!category)
+    return {
+      title: NOT_FOUND_COPY.ko.title,
+      robots: { index: false, follow: true },
+    };
   const source: PostResponse.GetSeriesList["data"] = {
     nameko: category.nameko,
     Series: [],
@@ -37,6 +41,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const Category = async (props: Props) => {
   const params = await props.params;
   const category = await loadCategory(params.category);
+  if (!category) notFound();
   return (
     <div>
       <h1 className={"category"}>{category.nameko}</h1>

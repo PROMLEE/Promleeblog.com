@@ -24,6 +24,7 @@ namespace TagsResponse {
       name_zh?: string | null;
       is_primary: boolean;
       count: number;
+      latest_mod_date?: string | null;
     }[];
   }
 

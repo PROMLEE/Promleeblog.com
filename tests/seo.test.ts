@@ -5,7 +5,11 @@ import os from "node:os";
 import path from "node:path";
 import matter from "gray-matter";
 import { pageLanguages, articleMetadata } from "../src/lib/i18n/metadata";
-import { sitemapXml } from "../src/lib/i18n/sitemap";
+import {
+  pickLatestDate,
+  sitemapXml,
+  STATIC_PAGE_LASTMOD,
+} from "../src/lib/i18n/sitemap";
 import { getTranslation } from "../src/lib/i18n/translations";
 
 test("localized browse pages reciprocate all four languages",()=>{
@@ -29,6 +33,38 @@ test("sitemap XML emits lastmod for Korean entries when lastModified is set",()=
  assert.ok(xml.includes("<url><loc>https://www.promleeblog.com/blog/post/109-example</loc><lastmod>2024-06-23T00:00:00.000Z</lastmod>"));
  assert.ok(xml.includes("<lastmod>2026-11-06T00:00:00.000Z</lastmod>"));
  assert.ok(xml.includes('hreflang="ko"'));
+});
+test("pickLatestDate returns the newest valid ISO timestamp",()=>{
+ assert.equal(pickLatestDate(),undefined);
+ assert.equal(pickLatestDate(undefined,null,"","not-a-date"),undefined);
+ assert.equal(
+  pickLatestDate(
+   "2024-06-23T00:00:00.000Z",
+   undefined,
+   new Date("2026-11-06T00:00:00.000Z"),
+   "invalid",
+   "2025-01-01T00:00:00.000Z",
+  ),
+  "2026-11-06T00:00:00.000Z",
+ );
+ assert.equal(
+  pickLatestDate(new Date("invalid"),"2024-06-23T09:00:00+09:00"),
+  "2024-06-23T00:00:00.000Z",
+ );
+ assert.equal(STATIC_PAGE_LASTMOD,"2026-12-18T00:00:00.000Z");
+});
+test("sitemap XML emits lastmod for static and non-post entries",()=>{
+ const xml=sitemapXml([
+  {url:"https://www.promleeblog.com/",lastModified:"2026-11-06T00:00:00.000Z"},
+  {url:"https://www.promleeblog.com/aboutme",lastModified:STATIC_PAGE_LASTMOD},
+  {url:"https://www.promleeblog.com/en/blog/programming",lastModified:"2024-06-23T00:00:00.000Z"},
+  {url:"https://www.promleeblog.com/blog/tag-1-example",lastModified:"2026-11-06T00:00:00.000Z"},
+ ]);
+ assert.ok(xml.includes("<url><loc>https://www.promleeblog.com/</loc><lastmod>2026-11-06T00:00:00.000Z</lastmod></url>"));
+ assert.ok(xml.includes("<url><loc>https://www.promleeblog.com/aboutme</loc><lastmod>2026-12-18T00:00:00.000Z</lastmod></url>"));
+ assert.ok(xml.includes("<url><loc>https://www.promleeblog.com/en/blog/programming</loc><lastmod>2024-06-23T00:00:00.000Z</lastmod></url>"));
+ assert.ok(xml.includes("<url><loc>https://www.promleeblog.com/blog/tag-1-example</loc><lastmod>2026-11-06T00:00:00.000Z</lastmod></url>"));
+ assert.equal((xml.match(/<lastmod>/g)||[]).length,4);
 });
 test("aboutme pages declare self canonicals and language alternates",async()=>{
  const languages=pageLanguages("/aboutme");

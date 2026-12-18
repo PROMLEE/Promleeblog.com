@@ -1,4 +1,5 @@
 import { GenerateMeta } from "@/lib/PostUtils/GenerateMeta_category";
+import { NOT_FOUND_COPY } from "@/lib/i18n/notFound";
 import { loadSeriesList } from "./_loader";
 
 // 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
@@ -15,7 +16,10 @@ export async function generateMetadata({ params }: { params: Params }) {
   const { category, subject } = await params;
   const source = await loadSeriesList(subject);
   if (!source) {
-    return { title: "404 Not Found", description: "Page not found." };
+    return {
+      title: NOT_FOUND_COPY.ko.title,
+      robots: { index: false, follow: true },
+    };
   } else {
     return GenerateMeta({ meta: source, params: { category, subject } });
   }

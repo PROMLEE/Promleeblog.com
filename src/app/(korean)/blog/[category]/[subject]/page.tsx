@@ -3,6 +3,7 @@ import { Cards } from "@/components/posts/Cards";
 import AdComponent from "@/components/ads/adsense";
 import { loadSeriesList } from "./_loader";
 import HashScroller from "./HashScroller";
+import { notFound } from "next/navigation";
 
 // 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
 export const revalidate = 15552000;
@@ -12,6 +13,7 @@ type Props = { params: Promise<{ category: string; subject: string }> };
 const Subject = async ({ params }: Props) => {
   const { subject } = await params;
   const serieslist = await loadSeriesList(subject);
+  if (!serieslist) notFound();
   return (
     <>
       <HashScroller />

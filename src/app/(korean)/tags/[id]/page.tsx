@@ -7,6 +7,7 @@ import Link from "next/link";
 import { TagsService } from "@/config/apis/service/tags";
 import { Cards } from "@/components/posts/Cards";
 import AdComponent from "@/components/ads/adsense";
+import { NOT_FOUND_COPY } from "@/lib/i18n/notFound";
 
 // 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
 export const revalidate = 15552000;
@@ -30,7 +31,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const tag = await getTag(id);
-  return tag ? tagMetadata(tag, "ko") : {};
+  return tag
+    ? tagMetadata(tag, "ko")
+    : {
+        title: NOT_FOUND_COPY.ko.title,
+        robots: { index: false, follow: true },
+      };
 }
 
 const getTags = async (params: { id: string }) => {

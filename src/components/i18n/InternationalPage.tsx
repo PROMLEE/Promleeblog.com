@@ -17,22 +17,29 @@ import { TagsService } from "@/config/apis/service/tags";
 import { messages } from "@/lib/i18n/messages";
 import { siteUrl, type TranslationLocale } from "@/lib/i18n/routing";
 import { taxonomyDescription, taxonomyName } from "@/lib/i18n/taxonomy";
+import { NOT_FOUND_COPY } from "@/lib/i18n/notFound";
 import type { Metadata } from "next";
 
-export async function loadArticle(slug: string, locale: TranslationLocale) {
-  if (!/^[1-9]\d*-.+/.test(slug)) notFound();
+async function findArticle(slug: string, locale: TranslationLocale) {
+  if (!/^[1-9]\d*-.+/.test(slug)) return null;
   const id = slug.split("-")[0];
   let post: PostResponse.GetPost["data"];
   try {
     post = await PostService().getPost({ post_id: id });
   } catch (error) {
-    if (isNotFoundError(error)) notFound();
+    if (isNotFoundError(error)) return null;
     throw error;
   }
-  if (post.lock || `${post.id}-${post.url}` !== slug) notFound();
+  if (!post || post.lock || `${post.id}-${post.url}` !== slug) return null;
   const translation = await getTranslation(id, locale);
   const meta = post;
   return { post, meta, translation, id };
+}
+
+export async function loadArticle(slug: string, locale: TranslationLocale) {
+  const article = await findArticle(slug, locale);
+  if (!article) notFound();
+  return article;
 }
 
 export async function internationalMetadata(
@@ -48,7 +55,13 @@ export async function internationalMetadata(
     });
   }
   if (path[0] === "blog" && path[1] === "post" && path.length === 3) {
-    const { meta, translation } = await loadArticle(path[2], locale);
+    const article = await findArticle(path[2], locale);
+    if (!article)
+      return {
+        title: NOT_FOUND_COPY.international.title,
+        robots: { index: false, follow: true },
+      };
+    const { meta, translation } = article;
     const original = `/blog/post/${path[2]}`;
     if (!translation)
       return {

@@ -48,19 +48,16 @@ export async function GET(req: NextRequest) {
 
 async function getTags(sort?: string) {
   if (sort === "count") {
-    const tagsCount = await prisma.post_Tag.groupBy({
-      by: ["tag_id"],
+    const tags = await prisma.tag.findMany({
       where: {
-        Post: {
-          lock: false,
+        Post_Tag: {
+          some: {
+            Post: {
+              lock: false,
+            },
+          },
         },
       },
-      _count: {
-        _all: true,
-      },
-    });
-
-    const tags = await prisma.tag.findMany({
       select: {
         id: true,
         name: true,
@@ -69,26 +66,42 @@ async function getTags(sort?: string) {
         name_ja: true,
         name_zh: true,
         is_primary: true,
+        Post_Tag: {
+          where: {
+            Post: {
+              lock: false,
+            },
+          },
+          select: {
+            Post: {
+              select: {
+                mod_date: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        id: "asc",
       },
     });
 
-    tagsCount.sort((a, b) => b._count._all - a._count._all);
-
-    const result = tagsCount.map((tag) => {
-      const isExist = tags.find((t) => t.id === tag.tag_id);
-      return {
-        name: isExist?.name,
-        nameko: isExist?.nameko,
-        name_en: isExist?.name_en,
-        name_ja: isExist?.name_ja,
-        name_zh: isExist?.name_zh,
-        id: tag.tag_id,
-        is_primary: isExist?.is_primary,
-        count: tag._count._all,
-      };
-    });
-
-    return result;
+    return tags
+      .map(({ Post_Tag, ...tag }) => {
+        let latestMs = -Infinity;
+        for (const postTag of Post_Tag) {
+          const ms = postTag.Post.mod_date.getTime();
+          if (ms > latestMs) latestMs = ms;
+        }
+        return {
+          ...tag,
+          count: Post_Tag.length,
+          latest_mod_date: Number.isFinite(latestMs)
+            ? new Date(latestMs).toISOString()
+            : null,
+        };
+      })
+      .sort((a, b) => b.count - a.count);
   } else {
     return prisma.tag.findMany({
       orderBy: {
