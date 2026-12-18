@@ -27,7 +27,7 @@ async function getRecentPosts(take: number) {
       lock: false,
     },
     orderBy: {
-      init_date: "desc",
+      id: "desc",
     },
     select: {
       id: true,

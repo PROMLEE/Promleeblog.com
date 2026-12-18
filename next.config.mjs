@@ -44,7 +44,9 @@ const nextConfig = {
       // 공개 읽기 API는 Vercel CDN에서 캐시해 함수 호출과 Fast Origin Transfer를 줄인다.
       // 편집 API(/api/edit, /api/tags/addtags 등)와 POST·PATCH·DELETE는 대상에서 제외한다.
       ...[
-        "/api/main/:path*",
+        "/api/main/recommend",
+        "/api/main/series-from-postid",
+        "/api/main/view",
         "/api/post/:path*",
         "/api/tags",
         "/api/tags/postlink",

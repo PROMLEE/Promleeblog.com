@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
     revalidateTag(POST_LIST_TAG);
     // 번역 목록 데이터(홈, 블로그 목록·카테고리·태그, 사이트맵)를 비운다.
     revalidateTag("translations");
+    revalidatePath("/");
     revalidatePath("/sitemap.xml");
     for (const locale of LOCALES) {
       revalidatePath(`/${locale}`);
