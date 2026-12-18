@@ -1,7 +1,9 @@
 import { Metadata } from "next";
+import { siteUrl } from "@/lib/i18n/routing";
+import { pageLanguages } from "@/lib/i18n/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const baseUrl = "https://promleeblog.com";
+  const baseUrl = siteUrl;
   const flattenedPath = "aboutme";
   const thumbnail = "icons/android-chrome-512x512.png";
   const title = "PromleeBlog | About Me";
@@ -19,6 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     keywords: tags,
+    alternates: {
+      canonical: `${siteUrl}/${flattenedPath}`,
+      languages: pageLanguages(`/${flattenedPath}`),
+    },
     openGraph: {
       title,
       description,

@@ -116,6 +116,20 @@ namespace PostResponse {
     };
   }
 
+  export interface GetPostMeta extends Shared.SuccessResponse {
+    data: {
+      name: string;
+      nameko: string;
+      desc: string;
+      thumbnail_url: string;
+      init_date: string;
+      mod_date: string;
+      url?: string;
+      metatag?: string[];
+      lock?: boolean;
+    };
+  }
+
   export interface GetLinks extends Shared.SuccessResponse {
     data: {
       name: string;
@@ -126,6 +140,7 @@ namespace PostResponse {
       url: string;
       id: number;
       ord: number;
+      desc: string;
       Subject: {
         name: string;
         nameko: string;
@@ -135,6 +150,7 @@ namespace PostResponse {
         url: string;
         id: number;
         category_no: number;
+        desc: string;
         Series: {
           name: string;
           nameko: string;
@@ -150,6 +166,7 @@ namespace PostResponse {
             nameko: string;
             lock: boolean;
             series_no: number;
+            mod_date: string;
           }[];
         }[];
       }[];

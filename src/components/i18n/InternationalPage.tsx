@@ -145,6 +145,26 @@ export default async function InternationalPage({
       <section className="my-20 space-y-6">
         <h1 className="text-3xl font-bold">{t.about}</h1>
         <p>{t.intro}</p>
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">{t.aboutRole}</h2>
+          <p>{t.aboutProfile}</p>
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">{t.aboutStackLabel}</h2>
+          <p>{t.aboutStack}</p>
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">{t.aboutProjectsLabel}</h2>
+          <p>{t.aboutProjects}</p>
+        </div>
+        <nav className="flex flex-wrap gap-4">
+          <Link href={`/${locale}/blog`} className="underline">
+            {t.aboutBlogLink}
+          </Link>
+          <Link href={`/${locale}/projects`} className="underline">
+            {t.aboutProjectsLink}
+          </Link>
+        </nav>
         <Link href={`/${path.join("/")}`} className="underline">
           {t.original}
         </Link>
@@ -289,7 +309,11 @@ export default async function InternationalPage({
                 <li key={post.id} className="rounded-lg border p-5">
                   <Link
                     className="font-medium hover:underline"
-                    href={`/${locale}/blog/post/${post.id}-${post.url}`}
+                    href={
+                      translation
+                        ? `/${locale}/blog/post/${post.id}-${post.url}`
+                        : `/blog/post/${post.id}-${post.url}`
+                    }
                   >
                     <span lang={translation ? locale : "ko"}>
                       {translation?.title || post.nameko}

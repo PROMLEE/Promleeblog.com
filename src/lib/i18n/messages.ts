@@ -68,6 +68,16 @@ export const messages = {
     recommended: "추천 포스트",
     intro: "개발하며 배운 내용을 기록합니다.",
     tags: "태그",
+    aboutRole: "소개",
+    aboutProfile:
+      "서울에서 활동하는 소프트웨어 엔지니어 이동훈(PROMLEE)의 개인 블로그이자 포트폴리오입니다. 데이터베이스 설계와 API부터 접근성 높은 프런트엔드, 배포 자동화까지 풀스택 웹 서비스를 직접 만들고 운영합니다.",
+    aboutStackLabel: "기술 스택",
+    aboutStack:
+      "React, Next.js, TypeScript, AI Engineering을 중심으로 Node.js, Prisma, MySQL, Supabase, AWS를 활용합니다.",
+    aboutProjectsLabel: "주요 프로젝트",
+    aboutProjects: "PromleeBlog, PortRhythm, Map2Zero.",
+    aboutBlogLink: "블로그 글 보기",
+    aboutProjectsLink: "프로젝트 보기",
   },
   en: {
     ...homeMessages.en,
@@ -97,6 +107,17 @@ export const messages = {
     recommended: "Recommended posts",
     intro: "Notes on software development and lessons learned.",
     tags: "Tags",
+    aboutRole: "Software Engineer",
+    aboutProfile:
+      "PromleeBlog is the personal engineering blog and portfolio of Donghoon Lee (PROMLEE), a software engineer based in Seoul, South Korea. I build and operate full-stack web services end to end, from database design and APIs to accessible, fast front ends and deployment automation. I work as a backend developer at Hyundai AutoEver and have built collaborative and personal products across web, mobile, and AI.",
+    aboutStackLabel: "Core Stack",
+    aboutStack:
+      "React, Next.js, TypeScript, and AI Engineering, with Node.js, Prisma, MySQL, Supabase, and AWS.",
+    aboutProjectsLabel: "Key Projects",
+    aboutProjects:
+      "PromleeBlog is a Korean-first MDX blog with multilingual translation workflows, server-rendered category pages, and automated sitemap generation. PortRhythm is an investment portfolio and rebalancing service, and Map2Zero is a Seoul zero-waste shop discovery platform with maps, reviews, and community features.",
+    aboutBlogLink: "Browse the blog",
+    aboutProjectsLink: "View projects",
   },
   ja: {
     ...homeMessages.ja,
@@ -125,6 +146,17 @@ export const messages = {
     recommended: "おすすめの記事",
     intro: "ソフトウェア開発で学んだことを記録しています。",
     tags: "タグ",
+    aboutRole: "ソフトウェアエンジニア",
+    aboutProfile:
+      "ソウルを拠点に活動するソフトウェアエンジニア、イ・ドンフン（PROMLEE）の個人ブログ兼ポートフォリオです。データベース設計やAPIから、アクセシブルで高速なフロントエンド、デプロイ自動化まで、フルスタックのWebサービスを一貫して開発・運用しています。現在は現代オートエバーでバックエンド開発者として勤務し、Web・モバイル・AI分野のプロダクトを手がけてきました。",
+    aboutStackLabel: "主な技術スタック",
+    aboutStack:
+      "React、Next.js、TypeScript、AI Engineeringを中心に、Node.js、Prisma、MySQL、Supabase、AWSを使用しています。",
+    aboutProjectsLabel: "主なプロジェクト",
+    aboutProjects:
+      "PromleeBlogは多言語翻訳ワークフローとサーバーサイドレンダリング、自動サイトマップ生成を備えたMDXブログです。PortRhythmは投資ポートフォリオとリバランスを行うサービス、Map2Zeroはソウルのゼロウェイストショップを地図とレビューで探せるプラットフォームです。",
+    aboutBlogLink: "ブログ記事を見る",
+    aboutProjectsLink: "プロジェクトを見る",
   },
   zh: {
     ...homeMessages.zh,
@@ -153,6 +185,17 @@ export const messages = {
     recommended: "推荐文章",
     intro: "记录软件开发中的经验与收获。",
     tags: "标签",
+    aboutRole: "软件工程师",
+    aboutProfile:
+      "这是常驻首尔的软件工程师李东勋（PROMLEE）的个人博客与技术作品集。从数据库设计和 API 到无障碍、高性能的前端以及部署自动化，我独立构建并运营全栈 Web 服务，曾在现代 AutoEver 担任后端开发工程师，参与过 Web、移动端与 AI 产品开发。",
+    aboutStackLabel: "核心技术栈",
+    aboutStack:
+      "以 React、Next.js、TypeScript、AI Engineering 为主，使用 Node.js、Prisma、MySQL、Supabase 和 AWS。",
+    aboutProjectsLabel: "主要项目",
+    aboutProjects:
+      "PromleeBlog 是支持多语言翻译流程、服务端渲染和自动站点地图生成的 MDX 博客；PortRhythm 是投资组合与再平衡服务；Map2Zero 是提供地图、评价和社区功能的首尔零废弃商店发现平台。",
+    aboutBlogLink: "浏览博客",
+    aboutProjectsLink: "查看项目",
   },
 } satisfies Record<Locale, Record<string, string>>;
 

@@ -76,12 +76,14 @@ export async function localizedSitemap(
             entries.set(url, {
               url,
               alternates: { languages },
-              ...(locale !== "ko"
-                ? {
+              ...(locale === "ko"
+                ? post.mod_date
+                  ? { lastModified: post.mod_date }
+                  : {}
+                : {
                     lastModified: maps.get(locale)!.get(String(post.id))!
                       .reviewed_at,
-                  }
-                : {}),
+                  }),
             });
           }
         }

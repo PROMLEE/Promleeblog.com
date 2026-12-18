@@ -1,40 +1,21 @@
-"use client";
-
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
-import { Loading } from "@/components/Loading";
-import { PostService } from "@/config/apis";
 import { Cards } from "@/components/posts/Cards";
-import { useParams } from "next/navigation";
 import AdComponent from "@/components/ads/adsense";
+import { loadSeriesList } from "./_loader";
+import HashScroller from "./HashScroller";
 
-type Params = { category: string; subject: string };
+// 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
+export const revalidate = 15552000;
 
-const Subject = () => {
-  const { subject } = useParams<Params>();
-  const [serieslist, setSerieslist] = useState<
-    PostResponse.GetSeriesList["data"]
-  >({ Series: [], nameko: "" });
+type Props = { params: Promise<{ category: string; subject: string }> };
 
-  useEffect(() => {
-    PostService()
-      .getSeriesList({ subjecturl: subject })
-      .then((data) => {
-        setSerieslist(data);
-      });
-  }, [subject]);
-  useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    if (!hash) return;
-    try {
-      document.getElementById(decodeURIComponent(hash))?.scrollIntoView();
-    } catch {
-      // Ignore malformed URL fragments.
-    }
-  }, [serieslist]);
+const Subject = async ({ params }: Props) => {
+  const { subject } = await params;
+  const serieslist = await loadSeriesList(subject);
   return (
-    <Suspense fallback={<Loading />}>
-      <div className={"subject"}>{serieslist.nameko}</div>
+    <>
+      <HashScroller />
+      <h1 className={"subject"}>{serieslist.nameko}</h1>
       {serieslist.Series &&
         serieslist.Series.map((series) => {
           for (let i = 0; i < series.Post.length; i++) {
@@ -59,7 +40,7 @@ const Subject = () => {
                           href={`/blog/post/${post.id}-${post.url}`}
                           key={idx}
                         >
-                          <Cards post={post} idx={idx} />
+                          <Cards post={post} idx={idx} showDesc />
                         </Link>
                       );
                     })
@@ -70,7 +51,7 @@ const Subject = () => {
         })}
       <div className="h-10" />
       <AdComponent adSlot="9354906951" adFormat="autorelaxed" />
-    </Suspense>
+    </>
   );
 };
 export default Subject;

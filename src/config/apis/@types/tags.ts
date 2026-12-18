@@ -28,7 +28,23 @@ namespace TagsResponse {
   }
 
   export interface GetPostLink extends Shared.SuccessResponse {
-    data: { Post: PostResponse.PostView }[];
+    data: {
+      Post: PostResponse.PostView & {
+        Series?: {
+          id: number;
+          name: string;
+          nameko: string;
+          Subject: {
+            url: string;
+            nameko: string;
+            Category: {
+              url: string;
+              nameko: string;
+            };
+          };
+        };
+      };
+    }[];
   }
 }
 

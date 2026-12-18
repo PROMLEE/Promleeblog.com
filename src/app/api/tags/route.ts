@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
       createResponse("Tag List found", await getTags(sort || "id")),
     );
   } catch (error) {
-    return NextResponse.json({ error }, { status: 405 });
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 

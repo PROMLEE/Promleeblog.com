@@ -21,6 +21,30 @@ test("sitemap XML escapes paths and emits alternate language links",()=>{
  assert.ok(xml.includes('hreflang="ko"'));
  assert.ok(!xml.includes("a=1&b=2"));
 });
+test("sitemap XML emits lastmod for Korean entries when lastModified is set",()=>{
+ const xml=sitemapXml([
+  {url:"https://www.promleeblog.com/blog/post/109-example",lastModified:"2024-06-23T00:00:00.000Z",alternates:{languages:{ko:"https://www.promleeblog.com/blog/post/109-example"}}},
+  {url:"https://www.promleeblog.com/en/blog/post/109-example",lastModified:new Date("2026-11-06T00:00:00.000Z")},
+ ]);
+ assert.ok(xml.includes("<url><loc>https://www.promleeblog.com/blog/post/109-example</loc><lastmod>2024-06-23T00:00:00.000Z</lastmod>"));
+ assert.ok(xml.includes("<lastmod>2026-11-06T00:00:00.000Z</lastmod>"));
+ assert.ok(xml.includes('hreflang="ko"'));
+});
+test("aboutme pages declare self canonicals and language alternates",async()=>{
+ const languages=pageLanguages("/aboutme");
+ assert.equal(languages.ko,"https://www.promleeblog.com/aboutme");
+ assert.equal(languages.en,"https://www.promleeblog.com/en/aboutme");
+ assert.equal(languages["zh-Hans"],"https://www.promleeblog.com/zh/aboutme");
+ assert.equal(languages["x-default"],languages.ko);
+ const {generateMetadata}=await import("../src/app/(korean)/aboutme/layout");
+ const metadata=await generateMetadata();
+ assert.equal(metadata.alternates?.canonical,"https://www.promleeblog.com/aboutme");
+ assert.deepEqual(metadata.alternates?.languages,languages);
+ const map2zero=await import("../src/app/(korean)/aboutme/map2zero/layout");
+ assert.equal((await map2zero.generateMetadata()).alternates?.canonical,"https://www.promleeblog.com/aboutme/map2zero");
+ const promleeblog=await import("../src/app/(korean)/aboutme/promleeblog/layout");
+ assert.equal((await promleeblog.generateMetadata()).alternates?.canonical,"https://www.promleeblog.com/aboutme/promleeblog");
+});
 test("all article variants share the same alternates and keep self canonicals",async()=>{
  const previous=process.cwd();const temporary=await fs.mkdtemp(path.join(os.tmpdir(),"promlee-seo-"));
  const post={nameko:"원문",desc:"설명",thumbnail_url:"",init_date:"2024-04-20T00:00:00Z",mod_date:"2024-06-23T00:00:00Z"};

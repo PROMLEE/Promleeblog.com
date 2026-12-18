@@ -6,9 +6,11 @@ import { useState } from "react";
 export const Cards = ({
   post,
   idx,
+  showDesc = false,
 }: {
   post: PostResponse.PostView;
   idx: number;
+  showDesc?: boolean;
 }) => {
   const [hover, setHover] = useState(false);
 
@@ -35,6 +37,11 @@ export const Cards = ({
       >
         {idx + 1}. {hover ? post.name : post.nameko}
       </div>
+      {showDesc && post.desc && (
+        <p className="text-text-foreground/80 line-clamp-2 w-full px-2 pb-2 text-left text-[11px] font-normal">
+          {post.desc}
+        </p>
+      )}
     </div>
   );
 };

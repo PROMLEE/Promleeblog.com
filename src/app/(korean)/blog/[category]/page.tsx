@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { cache } from "react";
 import { Metadata } from "next";
 import { GenerateMeta } from "@/lib/PostUtils/GenerateMeta_category";
 import { PostService } from "@/config/apis";
 import AdComponent from "@/components/ads/adsense";
 import { notFound } from "next/navigation";
-import { isNotFoundError } from "@/config/apis/axios";
 
 // 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
 export const revalidate = 15552000;
@@ -16,21 +16,19 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ category: string }> };
 
-// 없는 카테고리 주소면 API가 404를 돌려주므로 404 페이지를 보여준다.
-const loadSubjectList = async (categoryurl: string) => {
-  try {
-    return await PostService().getSubjectList({ categoryurl });
-  } catch (error) {
-    if (isNotFoundError(error)) notFound();
-    throw error;
-  }
-};
+// getLinks()는 post-lists 태그로 캐시되며, React.cache로 metadata와 page가 한 번만 조회한다.
+const loadCategory = cache(async (categoryUrl: string) => {
+  const links = await PostService().getLinks();
+  const category = links.find((item) => item.url === categoryUrl);
+  if (!category) notFound();
+  return category;
+});
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
-  const subjectlist = await loadSubjectList(params.category);
+  const category = await loadCategory(params.category);
   const source: PostResponse.GetSeriesList["data"] = {
-    nameko: subjectlist.nameko,
+    nameko: category.nameko,
     Series: [],
   };
   return GenerateMeta({ meta: source, params });
@@ -38,25 +36,51 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 const Category = async (props: Props) => {
   const params = await props.params;
-  const subjectlist = await loadSubjectList(params.category);
+  const category = await loadCategory(params.category);
   return (
     <div>
-      <div className={"category"}>{subjectlist.nameko}</div>
-      {subjectlist.Subject &&
-        subjectlist.Subject.map(
-          (
-            subject: PostResponse.GetSubjectList["data"]["Subject"][0],
-            idx: number,
-          ) => (
+      <h1 className={"category"}>{category.nameko}</h1>
+      {category.Subject.map((subject) => {
+        const series = subject.Series.filter((item) =>
+          item.Post.some((post) => !post.lock),
+        );
+        return (
+          <section key={subject.id} className="mb-10">
             <Link
-              key={idx}
               href={`/blog/${params.category}/${subject.url}`}
               className={"subject hover:subject text-white"}
             >
               {subject.nameko}
             </Link>
-          ),
-        )}
+            {series.length > 0 && (
+              <div className="space-y-4">
+                {series.map((item) => (
+                  <div
+                    key={item.id}
+                    className="border-third rounded-md border p-4"
+                  >
+                    <h2 className="text-text-foreground mb-2 text-lg font-semibold">
+                      {item.nameko}
+                    </h2>
+                    <ul className="flex flex-wrap gap-x-4 gap-y-2">
+                      {item.Post.filter((post) => !post.lock).map((post) => (
+                        <li key={post.id}>
+                          <Link
+                            href={`/blog/post/${post.id}-${post.url}`}
+                            className="text-text text-sm hover:underline"
+                          >
+                            {post.nameko}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
       <AdComponent adSlot="9354906951" adFormat="autorelaxed" />
     </div>
   );

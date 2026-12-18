@@ -38,7 +38,7 @@ export async function GET() {
       createResponse("Category List found", await getCategoryList()),
     );
   } catch (error) {
-    return NextResponse.json({ error }, { status: 405 });
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 

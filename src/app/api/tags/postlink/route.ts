@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
       createResponse("Tag List found", await getTagLinks(parseInt(id))),
     );
   } catch (error) {
-    return NextResponse.json({ error }, { status: 405 });
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 
@@ -67,6 +67,25 @@ async function getTagLinks(id: number) {
           like: true,
           mod_date: true,
           lock: true,
+          Series: {
+            select: {
+              id: true,
+              nameko: true,
+              name: true,
+              Subject: {
+                select: {
+                  url: true,
+                  nameko: true,
+                  Category: {
+                    select: {
+                      url: true,
+                      nameko: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },

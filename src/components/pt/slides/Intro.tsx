@@ -58,14 +58,14 @@ export default function IntroSlide() {
           />
           <p className="text-xl font-semibold text-gray-800 dark:text-gray-100">
             현재{" "}
-            <span
+            <a
+              href="https://www.hyundai-autoever.com/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="cursor-pointer font-bold text-blue-600 dark:text-blue-400"
-              onClick={() =>
-                window.open("https://www.hyundai-autoever.com/", "_blank")
-              }
             >
               현대오토에버
-            </span>
+            </a>
             에서
           </p>
         </div>

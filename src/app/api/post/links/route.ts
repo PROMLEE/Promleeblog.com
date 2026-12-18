@@ -43,7 +43,7 @@ export async function GET() {
     console.log(error);
     return NextResponse.json(
       { error: error || "Links not Found" },
-      { status: 405 },
+      { status: 500 },
     );
   }
 }
@@ -62,6 +62,7 @@ async function getLinks() {
       id: true,
       url: true,
       ord: true,
+      desc: true,
       Subject: {
         orderBy: {
           category_no: "asc",
@@ -75,6 +76,7 @@ async function getLinks() {
           url: true,
           id: true,
           category_no: true,
+          desc: true,
           Series: {
             orderBy: {
               subject_no: "asc",
@@ -98,6 +100,7 @@ async function getLinks() {
                   lock: true,
                   nameko: true,
                   series_no: true,
+                  mod_date: true,
                 },
               },
             },

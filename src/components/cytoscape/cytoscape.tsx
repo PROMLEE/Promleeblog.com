@@ -3,26 +3,28 @@
 
 import cytoscape from "cytoscape";
 import CytoscapeComponent from "react-cytoscapejs";
-import getList from "@/components/cytoscape/data";
+import { buildSitemapElements } from "@/components/cytoscape/data";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import coseBilkent from "cytoscape-cose-bilkent";
 import { useTheme } from "next-themes";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 cytoscape.use(coseBilkent);
 
-export default function CytoscapeGraph() {
-  const [data, setData]: any = useState({ nodes: [], edges: [] });
-  const [loading, setLoading] = useState(true);
+export default function CytoscapeGraph({
+  initialLinks,
+}: {
+  initialLinks: PostResponse.GetLinks["data"];
+}) {
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    getList().then((link) => {
-      setData(link);
-      console.log(data);
-      setLoading(false);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setMounted(true);
   }, []);
+  const elements = useMemo(
+    () => buildSitemapElements(initialLinks),
+    [initialLinks],
+  );
   const { theme } = useTheme();
   const fontActiveSize = 7;
   const edgeWidth = "3px";
@@ -150,9 +152,9 @@ export default function CytoscapeGraph() {
 
   return (
     <div className="h-full w-full rounded-lg border-2 border-third bg-foreground text-foreground">
-      {!loading && (
+      {mounted && (
         <CytoscapeComponent
-          elements={CytoscapeComponent.normalizeElements(data)}
+          elements={CytoscapeComponent.normalizeElements(elements)}
           style={{ width: "100%", height: "600px" }}
           zoomingEnabled={true}
           maxZoom={4}

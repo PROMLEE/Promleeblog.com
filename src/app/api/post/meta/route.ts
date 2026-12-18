@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json(createResponse("Post found", post));
   } catch (error) {
-    return NextResponse.json({ error }, { status: 405 });
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 
@@ -45,6 +45,7 @@ async function findPostById(id: string) {
       thumbnail_url: true,
       init_date: true,
       mod_date: true,
+      lock: true,
     },
   });
 

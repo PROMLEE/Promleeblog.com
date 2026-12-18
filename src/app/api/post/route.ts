@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     // }
     return NextResponse.json(createResponse("Post found", post));
   } catch (error) {
-    return NextResponse.json({ error }, { status: 405 });
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 

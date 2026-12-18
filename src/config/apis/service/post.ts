@@ -1,5 +1,4 @@
 import { CustomFetch, getParams } from "../axios";
-import { MdxMeta } from "@/config/types/types";
 import { POST_LIST_TAG, SIX_MONTHS } from "@/config/cache";
 
 // 글 본문/메타는 180일 캐시하고, /api/revalidate/post가 revalidateTag("post-<id>")로 즉시 비운다.
@@ -114,7 +113,7 @@ export const PostService = () => {
           tags: postCacheTags(params.post_id),
         },
       })
-    ).body as { data: MdxMeta };
+    ).body as PostResponse.GetPostMeta;
     return response.data;
   };
   return {

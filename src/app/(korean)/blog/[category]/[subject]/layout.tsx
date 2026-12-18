@@ -1,7 +1,5 @@
-import { PostService } from "@/config/apis";
 import { GenerateMeta } from "@/lib/PostUtils/GenerateMeta_category";
-import { notFound } from "next/navigation";
-import { isNotFoundError } from "@/config/apis/axios";
+import { loadSeriesList } from "./_loader";
 
 // 6개월. 목록 데이터는 post-lists 태그로 /api/revalidate/post가 갱신한다.
 export const revalidate = 15552000;
@@ -15,14 +13,7 @@ type Params = Promise<{ category: string; subject: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { category, subject } = await params;
-  let source;
-  try {
-    source = await PostService().getSeriesList({ subjecturl: subject });
-  } catch (error) {
-    // 없는 주제 주소면 API가 404를 돌려주므로 404 페이지를 보여준다.
-    if (isNotFoundError(error)) notFound();
-    throw error;
-  }
+  const source = await loadSeriesList(subject);
   if (!source) {
     return { title: "404 Not Found", description: "Page not found." };
   } else {

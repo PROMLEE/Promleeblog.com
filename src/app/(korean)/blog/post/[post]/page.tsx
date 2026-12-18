@@ -16,6 +16,7 @@ export async function generateStaticParams() {
     category.Subject.map((sub) => {
       sub.Series.map((series) => {
         series.Post.map((post) => {
+          if (post.lock) return;
           posts.push(post.id + "-" + post.url);
         });
       });
@@ -39,6 +40,7 @@ export async function generateMetadata(props: {
     if (isNotFoundError(error)) notFound();
     throw error;
   }
+  if (markdownsource.lock) notFound();
   return articleMetadata(markdownsource, params.post, "ko");
 }
 
@@ -54,6 +56,7 @@ const Post = async ({ params }: { params: Promise<{ post: string }> }) => {
     if (isNotFoundError(error)) notFound();
     throw error;
   }
+  if (!markdownsource || markdownsource.lock) notFound();
 
   return <ArticleContent markdownsource={markdownsource} />;
 };

@@ -7,6 +7,7 @@ export interface MdxMeta {
   mod_date: string;
   url?: string;
   metatag?: string[];
+  lock?: boolean;
 }
 export interface urlParams {
   post: string;

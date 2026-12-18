@@ -1,7 +1,8 @@
 import { Metadata } from "next";
+import { siteUrl } from "@/lib/i18n/routing";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const baseUrl = "https://promleeblog.com";
+  const baseUrl = siteUrl;
   const flattenedPath = "aboutme/map2zero";
   const thumbnail = "icons/android-chrome-512x512.png";
   const title = "PromleeBlog | About Me";
@@ -19,6 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     keywords: tags,
+    alternates: {
+      canonical: `${siteUrl}/${flattenedPath}`,
+    },
     openGraph: {
       title,
       description,

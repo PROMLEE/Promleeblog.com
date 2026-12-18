@@ -1,10 +1,11 @@
 import { getTranslations } from "@/lib/i18n/translations";
 import { messages } from "@/lib/i18n/messages";
-import type { Locale } from "@/lib/i18n/routing";
+import { localizePath, type Locale } from "@/lib/i18n/routing";
 import { taxonomyName } from "@/lib/i18n/taxonomy";
 import { ProjectsCuration } from "@/components/ProjectsShowcase";
 import dayjs from "dayjs";
 import Image from "next/image";
+import NextLink from "next/link";
 import Link from "@/components/i18n/Link";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,6 +30,10 @@ const Home = async ({ locale = "ko" }: { locale?: Locale }) => {
   ]);
 
   const CardComponent = ({ post }: { post: MainResponse.PostType }) => {
+    const translation = translations.get(String(post.id));
+    const postHref = translation
+      ? localizePath(`/blog/post/${post.id}-${post.url}`, locale)
+      : `/blog/post/${post.id}-${post.url}`;
     return (
       <Card className="group relative h-full overflow-hidden rounded-xl border-0 bg-white/80 p-0 shadow-md backdrop-blur-sm transition-all duration-300 hover:bg-white dark:bg-slate-900/10 dark:hover:bg-slate-900">
         {post.thumbnail_url && (
@@ -36,7 +41,7 @@ const Home = async ({ locale = "ko" }: { locale?: Locale }) => {
             <Image
               src={ImageUrl(post.thumbnail_url)}
               alt={
-                translations.get(String(post.id))?.title ||
+                translation?.title ||
                 (locale === "ko" ? post.nameko : post.name || post.nameko)
               }
               fill
@@ -47,14 +52,14 @@ const Home = async ({ locale = "ko" }: { locale?: Locale }) => {
           </div>
         )}
         <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
-          <Link
-            href={`/blog/post/${post.id}-${post.url}`}
+          <NextLink
+            href={postHref}
             key={post.id}
             className="text-text-foreground line-clamp-2 text-sm font-medium transition-colors duration-200 hover:text-gray-900 hover:underline dark:hover:text-slate-200"
           >
-            {translations.get(String(post.id))?.title ||
+            {translation?.title ||
               (locale === "ko" ? post.nameko : post.name || post.nameko)}
-          </Link>
+          </NextLink>
           <div className="flex flex-col gap-1.5">
             <Link
               href={`/blog/${post.Series.Subject.Category.url}`}
