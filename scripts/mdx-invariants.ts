@@ -50,7 +50,7 @@ function fingerprint(source: string) {
           attribute.name,
           typeof attribute.value === "object"
             ? attribute.value?.value
-            : ["alt", "title", "caption", "label", "aria-label"].includes(
+            : ["alt", "title", "caption", "label", "aria-label", "value", "sub", "display", "badge", "note"].includes(
                   attribute.name || "",
                 )
               ? "translated text"

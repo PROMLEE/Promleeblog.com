@@ -33,6 +33,15 @@ import {
 } from "@/components/mdx/customtags";
 import Pre from "./pretags";
 import StoreCards from "./StoreCards";
+import {
+  KpiGrid,
+  KpiCard,
+  BarChart,
+  BarGroup,
+  BarItem,
+  CompareGrid,
+  CompareCard,
+} from "./VisualBlocks";
 import { AdSlots, AdSlotsDev } from "../ads/adslots";
 
 export const Components = (isDev?: boolean) => {
@@ -68,6 +77,13 @@ export const Components = (isDev?: boolean) => {
     MathBox,
     Toggle,
     StoreCards,
+    KpiGrid,
+    KpiCard,
+    BarChart,
+    BarGroup,
+    BarItem,
+    CompareGrid,
+    CompareCard,
     ...(isDev ? AdSlotsDev : AdSlots),
   };
 };

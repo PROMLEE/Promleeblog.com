@@ -47,6 +47,8 @@ export const MdxBody = async ({
       components={components}
       options={{
         parseFrontmatter: true,
+        blockJS: false,
+        blockDangerousJS: true,
         mdxOptions: {
           remarkPlugins: [remarkGfm, remarkBreaks, remarkMath],
           rehypePlugins: [

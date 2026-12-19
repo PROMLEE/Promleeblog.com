@@ -210,6 +210,8 @@ async function main() {
     );
   assertMdxInvariants(source.posting || "", content);
   await serialize(content, {
+    blockJS: false,
+    blockDangerousJS: true,
     mdxOptions: { remarkPlugins: [remarkGfm, remarkMath] },
   });
 

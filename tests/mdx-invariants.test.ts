@@ -25,3 +25,53 @@ test("stored article frontmatter does not count as body headings", () => {
     ),
   );
 });
+
+const visualSource = `<KpiGrid title="핵심 지표" caption="측정 기준 설명" columns={4}>
+  <KpiCard label="정확도" value="94.2%" sub="상위 10개 모델 평균" badge="신규" tone="emerald" />
+</KpiGrid>
+
+<BarChart title="모델 비교" caption="높을수록 좋음">
+  <BarGroup title="정확도" note="단위 %">
+    <BarItem label="긴 이름의 모델" display="94.2%" percent={84.2} sub="측정 메모" tone="blue" highlight />
+  </BarGroup>
+</BarChart>
+
+<CompareGrid title="비교" columns={2}>
+  <CompareCard title="방식 A" badge="추천" tone="blue">
+    - 빠름
+  </CompareCard>
+</CompareGrid>`;
+
+const visualTranslation = `<KpiGrid title="Key metrics" caption="How it is measured" columns={4}>
+  <KpiCard label="Accuracy" value="94.2%" sub="Average of top ten models" badge="New" tone="emerald" />
+</KpiGrid>
+
+<BarChart title="Model comparison" caption="Higher is better">
+  <BarGroup title="Accuracy" note="Unit %">
+    <BarItem label="Long model name" display="94.2%" percent={84.2} sub="Measurement note" tone="blue" highlight />
+  </BarGroup>
+</BarChart>
+
+<CompareGrid title="Comparison" columns={2}>
+  <CompareCard title="Approach A" badge="Recommended" tone="blue">
+    - Fast
+  </CompareCard>
+</CompareGrid>`;
+
+test("visual block text props can be translated", () => {
+  assert.doesNotThrow(() =>
+    assertMdxInvariants(visualSource, visualTranslation),
+  );
+});
+
+test("visual block numeric, tone, layout and highlight props are invariant", () => {
+  for (const changed of [
+    visualTranslation.replace("percent={84.2}", "percent={70}"),
+    visualTranslation.replace('tone="blue"', 'tone="rose"'),
+    visualTranslation.replace("columns={2}", "columns={3}"),
+    visualTranslation.replace(/\s+highlight(?=\s*\/>)/, ""),
+  ]) {
+    assert.notEqual(changed, visualTranslation);
+    assert.throws(() => assertMdxInvariants(visualSource, changed));
+  }
+});

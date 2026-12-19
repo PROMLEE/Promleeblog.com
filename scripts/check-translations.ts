@@ -50,6 +50,8 @@ try {
           throw Error("Korean source has changed");
         assertMdxInvariants(post.posting || "", translation.content);
         await serialize(translation.content, {
+          blockJS: false,
+          blockDangerousJS: true,
           mdxOptions: { remarkPlugins: [remarkGfm, remarkMath] },
         });
         checked++;
