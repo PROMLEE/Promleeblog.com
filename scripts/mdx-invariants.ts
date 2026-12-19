@@ -21,6 +21,12 @@ type Attribute = {
   value?: string | { value?: string } | null;
 };
 const processor = createProcessor({ remarkPlugins: [remarkGfm, remarkMath] });
+const COUPANG_COMPONENTS = new Set(["CoupangNotice", "CoupangCard"]);
+const COUPANG_AFFILIATE_HOST_RE =
+  /^https?:\/\/(?:link\.coupang\.com|coupa\.ng)(?:[/?#:]|$)/i;
+function isCoupangAffiliateUrl(url: unknown): boolean {
+  return typeof url === "string" && COUPANG_AFFILIATE_HOST_RE.test(url.trim());
+}
 function fingerprint(source: string) {
   const tree = processor.parse(
     matter(normalizedSourceMarkdown(source)).content,
@@ -37,12 +43,21 @@ function fingerprint(source: string) {
     if (node.type === "code")
       result.code.push([node.lang || "", node.meta || "", node.value]);
     if (node.type === "inlineCode") result.inlineCode.push(node.value || "");
-    if (["link", "image", "definition"].includes(node.type))
+    if (
+      ["link", "image", "definition"].includes(node.type) &&
+      !(
+        (node.type === "link" || node.type === "definition") &&
+        isCoupangAffiliateUrl(node.url)
+      )
+    )
       result.links.push([node.type, node.url]);
     if (node.type === "heading") result.headings.push(node.depth);
     if (["math", "inlineMath"].includes(node.type))
       result.math.push([node.type, node.value]);
-    if (["mdxJsxFlowElement", "mdxJsxTextElement"].includes(node.type))
+    if (
+      ["mdxJsxFlowElement", "mdxJsxTextElement"].includes(node.type) &&
+      !COUPANG_COMPONENTS.has(node.name || "")
+    )
       result.components.push([
         node.name,
         (node.attributes || []).map((attribute) => [

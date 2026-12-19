@@ -43,8 +43,15 @@ import {
   CompareCard,
 } from "./VisualBlocks";
 import { AdSlots, AdSlotsDev } from "../ads/adslots";
+import type { Locale } from "@/lib/i18n/routing";
+import {
+  CoupangNotice,
+  CoupangCard,
+  type CoupangNoticeProps,
+  type CoupangCardProps,
+} from "./CoupangBlocks";
 
-export const Components = (isDev?: boolean) => {
+export const Components = (isDev?: boolean, locale: Locale = "ko") => {
   return {
     h1: h1tag,
     h2: h2tag,
@@ -84,6 +91,10 @@ export const Components = (isDev?: boolean) => {
     BarItem,
     CompareGrid,
     CompareCard,
+    CoupangNotice: (props: Omit<CoupangNoticeProps, "locale">) =>
+      CoupangNotice({ ...props, locale }),
+    CoupangCard: (props: Omit<CoupangCardProps, "locale">) =>
+      CoupangCard({ ...props, locale }),
     ...(isDev ? AdSlotsDev : AdSlots),
   };
 };

@@ -28,7 +28,7 @@ export const MdxBody = async ({
   originalContent?: string;
   locale?: Locale;
 }) => {
-  const components = Components(isDev);
+  const components = Components(isDev, locale);
   if (locale !== "ko") {
     const paths = await translatedArticlePaths(content, locale);
     components.a = (props: Parameters<typeof atag>[0]) => {

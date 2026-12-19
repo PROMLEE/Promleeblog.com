@@ -3,6 +3,7 @@ import "katex/dist/katex.min.css";
 import Link from "@/components/i18n/Link";
 import { DevImageUrl, ImageUrl } from "@/lib/PostUtils/getImageUrl";
 import { H1Icon, H2Icon, H3Icon, H4Icon } from "@/components/ui/HeadingIcons";
+import { isCoupangAffiliateUrl } from "./CoupangBlocks";
 
 interface Props {
   id: string;
@@ -228,6 +229,8 @@ export const atag = ({ id, children, href, preserveLanguage }: Props) => {
     );
   }
 
+  const isCoupang = isCoupangAffiliateUrl(href);
+
   return (
     <a
       id={id}
@@ -236,6 +239,8 @@ export const atag = ({ id, children, href, preserveLanguage }: Props) => {
       }
       href={href}
       target="_blank"
+      rel={isCoupang ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+      data-affiliate={isCoupang ? "coupang" : undefined}
     >
       {children}↗
     </a>

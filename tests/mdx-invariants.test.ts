@@ -75,3 +75,49 @@ test("visual block numeric, tone, layout and highlight props are invariant", () 
     assert.throws(() => assertMdxInvariants(visualSource, changed));
   }
 });
+
+const coupangSource = `## 제품 소개
+
+<CoupangNotice />
+
+쿠팡 파트너스 링크: [쿠팡에서 보기](https://link.coupang.com/a/abc) 및 [짧은 링크](https://coupa.ng/xyz)
+
+<CoupangCard title="제품" note="설명" href="https://link.coupang.com/a/abc" />`;
+
+test("translations may omit Coupang affiliate links and components", () => {
+  assert.doesNotThrow(() =>
+    assertMdxInvariants(coupangSource, "## Product introduction\n\nTranslated body."),
+  );
+});
+
+test("translations may keep Coupang components with translated title and note", () => {
+  const translated = `## Product introduction
+
+<CoupangNotice />
+
+<CoupangCard title="Product" note="Description" href="https://link.coupang.com/a/abc" />`;
+  assert.doesNotThrow(() => assertMdxInvariants(coupangSource, translated));
+});
+
+test("omitting spoofed Coupang or ordinary links still throws", () => {
+  const spoofSource =
+    '## 제품\n\n[가짜](https://link.coupang.com.evil.example/a/abc)\n';
+  assert.throws(() =>
+    assertMdxInvariants(spoofSource, "## Product\n\nTranslated body."),
+  );
+  const ordinarySource = "## 제품\n\n[예시](https://example.com)\n";
+  assert.throws(() =>
+    assertMdxInvariants(ordinarySource, "## Product\n\nTranslated body."),
+  );
+});
+
+test("omitting non-Coupang components still throws", () => {
+  const adsSource = "## 제품\n\n<Ads1 />\n";
+  assert.throws(() =>
+    assertMdxInvariants(adsSource, "## Product\n\nTranslated body."),
+  );
+  const boxSource = "## 제품\n\n<Bbox>안내</Bbox>\n";
+  assert.throws(() =>
+    assertMdxInvariants(boxSource, "## Product\n\nTranslated body."),
+  );
+});
