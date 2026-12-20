@@ -86,8 +86,36 @@ export default function ArticleContent({
           adFormat="fluid"
           layoutKey="-fb+5w+4e-db+86"
         />
+        {locale === "ko" ? (
+          <div className="my-4 flex flex-col items-center md:hidden">
+            <p
+              role="note"
+              aria-label="경제적 이해관계 고지"
+              data-coupang-mobile-notice="true"
+              className="mb-1.5 text-center text-[11.5px] leading-snug break-keep text-[rgb(var(--text-foreground))] [text-size-adjust:100%] [-webkit-text-size-adjust:100%]"
+            >
+              이 게시물은 쿠팡 파트너스 활동의 일환으로,
+              <br />
+              이에 따른 일정액의 수수료를 제공받습니다.
+            </p>
+            <iframe
+              data-coupang-mobile-banner="true"
+              src="https://ads-partners.coupang.com/widgets.html?id=1069728&template=carousel&trackingCode=AF1096671&subId=&width=320&height=100&tsource="
+              width="320"
+              height="100"
+              frameBorder="0"
+              scrolling="no"
+              referrerPolicy="unsafe-url"
+              title="쿠팡 파트너스 추천 상품"
+              className="block max-w-full border-0"
+            />
+          </div>
+        ) : null}
         <div className="prose dark:prose-invert my-5 min-h-[100vh] scroll-smooth focus:scroll-auto">
-          <RightSidebarComp content={markdownsource.posting} />
+          <RightSidebarComp
+            content={markdownsource.posting}
+            locale={locale}
+          />
           <MdxBody
             content={markdownsource.posting}
             originalContent={originalContent}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import AdComponent from "../ads/adsense";
 import { H1Icon, H2Icon, H3Icon } from "@/components/ui/HeadingIcons";
+import type { Locale } from "@/lib/i18n/routing";
 
 const parseToc = (content: string) => {
   const regex = /^(#|##|###) (.*$)/gim;
@@ -38,7 +39,13 @@ const parseToc = (content: string) => {
   );
 };
 
-const RightSidebarComp = ({ content }: { content: string }) => {
+const RightSidebarComp = ({
+  content,
+  locale = "ko",
+}: {
+  content: string;
+  locale?: Locale;
+}) => {
   const observer = useRef<IntersectionObserver>(undefined);
   const [tocs, setTocs] = useState<string[]>([]);
   const [activeToc, setActiveToc] = useState("");
@@ -107,23 +114,32 @@ const RightSidebarComp = ({ content }: { content: string }) => {
           );
         }
       })}
-      {/* <div className="hidden md:block">
-        <div className="h-5" />
-        <iframe
-          src="https://ads-partners.coupang.com/widgets.html?id=870087&template=carousel&trackingCode=AF1096671&subId=&width=150&height=400&tsource="
-          width="150"
-          height="400"
-          frameBorder="0"
-          scrolling="no"
-          referrerPolicy="unsafe-url"
-        ></iframe>
-        <div className="mt-2 text-xs text-gray-500">
-          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를
-          제공받습니다.
+      {locale === "ko" ? (
+        <div className="hidden md:block">
+          <div className="h-5" />
+          <p
+            role="note"
+            aria-label="경제적 이해관계 고지"
+            data-coupang-sidebar-notice="true"
+            className="mb-1.5 text-[11px] leading-snug break-keep text-[rgb(var(--text-foreground))]"
+          >
+            이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+          </p>
+          <iframe
+            data-coupang-sidebar-banner="true"
+            src="https://ads-partners.coupang.com/widgets.html?id=1069726&template=carousel&trackingCode=AF1096671&subId=&width=150&height=400&tsource="
+            width="150"
+            height="400"
+            frameBorder="0"
+            scrolling="no"
+            referrerPolicy="unsafe-url"
+            title="쿠팡 파트너스 추천 상품"
+            className="block border-0"
+          />
         </div>
-      </div> */}
+      ) : null}
       <div className="hidden md:block">
-        <div className="h-10" />
+        <div className="h-6" />
         <AdComponent adSlot="6339310501" adFormat="auto" />
         <div className="h-5" />
         <AdComponent adSlot="4757186394" adFormat="auto" />
