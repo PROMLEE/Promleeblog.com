@@ -42,23 +42,46 @@ const nextConfig = {
         ],
       },
       // 공개 읽기 API는 Vercel CDN에서 캐시해 함수 호출과 Fast Origin Transfer를 줄인다.
-      // 편집 API(/api/edit, /api/tags/addtags 등)와 POST·PATCH·DELETE는 대상에서 제외한다.
+      // 편집 API(/api/edit, /api/tags/addtags 등), /api/post/view, 서버 전용
+      // /api/main/recent·hot은 CDN 캐시 대상에서 제외한다.
+      {
+        source: "/api/post/nav",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
       ...[
-        "/api/main/recommend",
-        "/api/main/series-from-postid",
-        "/api/main/view",
-        "/api/post/:path*",
+        "/api/post/links",
+        "/api/post/categorylist",
+        "/api/post/subjectlist",
+        "/api/post/serieslist",
+        "/api/post",
+        "/api/post/meta",
         "/api/tags",
         "/api/tags/postlink",
+        "/api/main/recommend",
+        "/api/main/series-from-postid",
       ].map((source) => ({
         source,
         headers: [
           {
             key: "Cache-Control",
-            value: "public, s-maxage=600, stale-while-revalidate=86400",
+            value: "public, s-maxage=3600, stale-while-revalidate=86400",
           },
         ],
       })),
+      {
+        source: "/api/post/view",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-store",
+          },
+        ],
+      },
     ];
   },
   logging: {

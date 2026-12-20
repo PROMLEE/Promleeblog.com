@@ -11,9 +11,12 @@ export async function GET(req: NextRequest) {
   const take = req.nextUrl.searchParams.get("take");
   if (!take)
     return NextResponse.json({ error: "take none Error" }, { status: 404 });
+  if (!/^[1-9]\d*$/.test(take))
+    return NextResponse.json({ error: "invalid take Error" }, { status: 400 });
+  const limit = Math.min(Number(take), 50);
   try {
     return NextResponse.json(
-      createResponse("Hot Post List found", await getHotPosts(Number(take))),
+      createResponse("Hot Post List found", await getHotPosts(limit)),
     );
   } catch (error) {
     return NextResponse.json({ error }, { status: 405 });

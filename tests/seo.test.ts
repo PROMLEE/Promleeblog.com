@@ -4,13 +4,28 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import matter from "gray-matter";
-import { pageLanguages, articleMetadata } from "../src/lib/i18n/metadata";
-import {
-  pickLatestDate,
-  sitemapXml,
-  STATIC_PAGE_LASTMOD,
-} from "../src/lib/i18n/sitemap";
-import { getTranslation } from "../src/lib/i18n/translations";
+import { registerHooks } from "node:module";
+
+// tests run outside a Next server, where unstable_cache has no incremental cache.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "next/cache") {
+      return {
+        url: "data:text/javascript,export const unstable_cache = (fn) => fn;",
+        shortCircuit: true,
+      };
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+const { pageLanguages, articleMetadata } = await import(
+  "../src/lib/i18n/metadata"
+);
+const { pickLatestDate, sitemapXml, STATIC_PAGE_LASTMOD } = await import(
+  "../src/lib/i18n/sitemap"
+);
+const { getTranslation } = await import("../src/lib/i18n/translations");
 
 test("localized browse pages reciprocate all four languages",()=>{
  const languages=pageLanguages("/blog/programming");

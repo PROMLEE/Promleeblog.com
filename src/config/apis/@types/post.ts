@@ -130,6 +130,29 @@ namespace PostResponse {
     };
   }
 
+  export interface GetNav extends Shared.SuccessResponse {
+    data: {
+      id: number;
+      url: string;
+      ord: number;
+      name: string;
+      nameko: string;
+      name_en?: string | null;
+      name_ja?: string | null;
+      name_zh?: string | null;
+      Subject: {
+        id: number;
+        url: string;
+        category_no: number;
+        name: string;
+        nameko: string;
+        name_en?: string | null;
+        name_ja?: string | null;
+        name_zh?: string | null;
+      }[];
+    }[];
+  }
+
   export interface GetLinks extends Shared.SuccessResponse {
     data: {
       name: string;
@@ -140,7 +163,6 @@ namespace PostResponse {
       url: string;
       id: number;
       ord: number;
-      desc: string;
       Subject: {
         name: string;
         nameko: string;
@@ -150,7 +172,6 @@ namespace PostResponse {
         url: string;
         id: number;
         category_no: number;
-        desc: string;
         Series: {
           name: string;
           nameko: string;

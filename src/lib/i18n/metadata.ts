@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslation, type Translation } from "./translations";
+import { getTranslations, type Translation } from "./translations";
 import {
   locales,
   translationLocales,
@@ -102,11 +102,11 @@ export async function articleLanguages(id: string, slug: string) {
   const available = await Promise.all(
     translationLocales.map(async (locale) => ({
       locale,
-      translation: await getTranslation(id, locale),
+      translations: await getTranslations(locale),
     })),
   );
-  for (const { locale, translation } of available)
-    if (translation)
+  for (const { locale, translations } of available)
+    if (translations.has(id))
       languages[languageCode(locale)] =
         siteUrl + localizePath(original, locale);
   return languages;

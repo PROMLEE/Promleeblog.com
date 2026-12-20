@@ -62,7 +62,6 @@ async function getLinks() {
       id: true,
       url: true,
       ord: true,
-      desc: true,
       Subject: {
         orderBy: {
           category_no: "asc",
@@ -76,7 +75,6 @@ async function getLinks() {
           url: true,
           id: true,
           category_no: true,
-          desc: true,
           Series: {
             orderBy: {
               subject_no: "asc",

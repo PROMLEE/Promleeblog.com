@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -58,24 +59,28 @@ function toTranslation(row: TranslationRow & { content: string }): Translation {
   return { ...toSummary(row), content: row.content };
 }
 
-export async function getTranslation(
-  id: string,
-  locale: TranslationLocale,
-): Promise<Translation | null> {
-  if (!/^[1-9]\d*$/.test(id)) return null;
+// 같은 서버 렌더 패스에서 generateMetadata(findArticle)와 페이지 렌더(loadArticle)가
+// 번역 본문을 한 번만 조회하도록 React.cache로 감싼다. unstable_cache는 사용하지 않는다.
+export const getTranslation = cache(
+  async (
+    id: string,
+    locale: TranslationLocale,
+  ): Promise<Translation | null> => {
+    if (!/^[1-9]\d*$/.test(id)) return null;
 
-  const row = await prisma.postTranslation.findUnique({
-    where: {
-      post_id_locale_status: {
-        post_id: BigInt(id),
-        locale,
-        status: "published",
+    const row = await prisma.postTranslation.findUnique({
+      where: {
+        post_id_locale_status: {
+          post_id: BigInt(id),
+          locale,
+          status: "published",
+        },
       },
-    },
-  });
+    });
 
-  return row ? toTranslation(row) : null;
-}
+    return row ? toTranslation(row) : null;
+  },
+);
 
 // 목록(홈, 블로그 목록·카테고리·태그, 사이트맵)이 쓰는 요약. 캐시 태그 "translations"는
 // /api/revalidate/post가 번역 발행 때 비운다. 목록 페이지가 ISR로 캐시되어도 갱신된다.

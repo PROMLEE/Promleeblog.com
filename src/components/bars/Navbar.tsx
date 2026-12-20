@@ -29,16 +29,17 @@ export const Navbar = () => {
   const locale = useLocale();
   const [value, setValue] = useState("");
   const [menu, setMenu] = useState(false);
-  const [list, setList] = useState<PostResponse.GetLinks["data"]>([]);
+  const [list, setList] = useState<PostResponse.GetNav["data"]>([]);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     PostService()
-      .getLinks()
+      .getNav()
       .then((data) => {
         setList(data);
-      });
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {

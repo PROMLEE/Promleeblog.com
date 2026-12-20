@@ -57,6 +57,20 @@ export const PostService = () => {
   };
 
   /**
+   * Nav 조회 (카테고리·주제 이름/URL만)
+   * @api-doc: https://github.com/PROMLEE/Promleeblog.com/blob/test/src/app/api/post/nav/route.ts
+   */
+  const getNav = async () => {
+    const response = (
+      await CustomFetch(`${url}/nav`, {
+        method: "GET",
+        next: { revalidate: SIX_MONTHS, tags: [POST_LIST_TAG] },
+      })
+    ).body as PostResponse.GetNav;
+    return response.data;
+  };
+
+  /**
    * Links 조회
    * @api-doc: https://github.com/PROMLEE/Promleeblog.com/blob/test/src/app/api/post/links/route.ts
    */
@@ -120,6 +134,7 @@ export const PostService = () => {
     getCategoryList,
     getSubjectList,
     getSeriesList,
+    getNav,
     getLinks,
     viewIncrement,
     getPost,

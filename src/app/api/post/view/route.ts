@@ -36,15 +36,38 @@ import { NextRequest, NextResponse } from "next/server";
  *         description: Post not found
  */
 export async function PATCH(req: NextRequest) {
-  const body = await req.json();
+  let body: unknown;
   try {
-    await prisma.post.update({
-      where: { id: body.post_id },
-      data: { view: { increment: 1 } },
-      select: { id: true },
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const raw = (body as { post_id?: unknown } | null)?.post_id;
+  let normalized: string | null = null;
+  if (typeof raw === "number" && Number.isSafeInteger(raw) && raw > 0) {
+    normalized = String(raw);
+  } else if (typeof raw === "string" && /^[1-9]\d*$/.test(raw)) {
+    normalized = raw;
+  }
+  if (!normalized) {
+    return NextResponse.json({ error: "Invalid post_id" }, { status: 400 });
+  }
+
+  const postId = BigInt(normalized);
+  try {
+    const updated = await prisma.$executeRaw`
+      UPDATE "Post"
+      SET "view" = COALESCE("view", 0) + 1
+      WHERE "id" = ${postId}
+    `;
+    if (updated === 0) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+    return NextResponse.json(createResponse("Post ViewCount + 1"), {
+      headers: { "Cache-Control": "no-store" },
     });
-    return NextResponse.json(createResponse("Post ViewCount + 1"));
   } catch (error) {
-    return NextResponse.json({ error: error }, { status: 405 });
+    return NextResponse.json({ error: String(error) }, { status: 500 });
   }
 }

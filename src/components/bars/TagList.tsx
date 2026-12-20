@@ -12,21 +12,23 @@ const TagList = () => {
   const [tagList, setTagList] = useState<TagsResponse.GetTags["data"]>([]);
   const locale = useLocale();
   const pathname = stripLocale(usePathname());
+  const isHidden =
+    pathname.startsWith("/blog/post") ||
+    pathname.startsWith("/test") ||
+    pathname.startsWith("/aboutme");
 
   useEffect(() => {
+    if (isHidden || tagList.length > 0) return;
     TagsService()
       .getTags({ sort: "count" })
       .then((data) => {
         setTagList(data);
-      });
-  }, []);
+      })
+      .catch(() => {});
+  }, [isHidden, tagList.length]);
 
   // 특정 페이지에서는 숨김 처리
-  if (
-    pathname.startsWith("/blog/post") ||
-    pathname.startsWith("/test") ||
-    pathname.startsWith("/aboutme")
-  ) {
+  if (isHidden) {
     return null;
   }
 

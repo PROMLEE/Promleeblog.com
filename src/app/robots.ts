@@ -3,7 +3,7 @@ import { siteUrl, translationLocales } from "@/lib/i18n/routing";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/" },
+      { userAgent: "*", allow: "/", disallow: "/api/" },
       // Training-only tokens are blocked. Search and user-request bots stay allowed.
       { userAgent: "GPTBot", disallow: "/" },
       { userAgent: "ClaudeBot", disallow: "/" },
