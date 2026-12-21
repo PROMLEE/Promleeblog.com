@@ -81,13 +81,11 @@ export async function POST(req: NextRequest) {
     // Promise로 변환하여 비동기 처리
     const getToken = () => {
       return new Promise((resolve, reject) => {
-        const jwtClient = new google.auth.JWT(
-          key.client_email,
-          undefined,
-          key.private_key,
-          ["https://www.googleapis.com/auth/indexing"],
-          undefined,
-        );
+        const jwtClient = new google.auth.JWT({
+          email: key.client_email,
+          key: key.private_key,
+          scopes: ["https://www.googleapis.com/auth/indexing"],
+        });
 
         jwtClient.authorize((err, tokens) => {
           if (err) reject(err);
