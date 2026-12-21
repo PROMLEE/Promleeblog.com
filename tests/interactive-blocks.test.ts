@@ -34,6 +34,7 @@ import {
   getSubscriptionPrice,
   normalizeCostLabTab,
   orderPrivacyRows,
+  privacyReason,
   recommendMigration,
   sanitizeTokenValue,
   stepSpend,
@@ -203,8 +204,59 @@ test("widget display strings contain no literal asterisks (lint_post.py --html s
   assert.ok(openDesign);
   assert.equal(openDesign.name, "OpenDesign Go");
   assert.equal(openDesign.priceLabel.ko, "$10/월");
-  assert.ok(openDesign.note.ko.startsWith("프로모·문서 상충:"));
-  assert.ok(openDesign.note.en.startsWith("Promo/docs conflict:"));
+  assert.ok(openDesign.note.ko.startsWith("프로모·자료마다 다름:"));
+  assert.ok(openDesign.note.en.startsWith("Promo/sources differ:"));
+});
+
+test("widget display data has no internal status labels or square-bracket tags", () => {
+  const displayData = {
+    BENCHMARKS,
+    CAP_PLANS,
+    COST_MODELS,
+    EXCLUDED_CAP_PLANS,
+    LIMIT_PLANS,
+    MIGRATION_CHECKLIST,
+    MIGRATION_INTENSITIES,
+    MIGRATION_NEEDS,
+    MIGRATION_PERSONAS,
+    MIGRATION_SENSITIVITIES,
+    MIGRATION_SUBSCRIPTIONS,
+    MIGRATION_BUDGETS,
+    PLAN_COMPARE_ROWS,
+    PRIVACY_ROWS,
+    PRIVACY_TAKEAWAY,
+    privacyReasons: PRIVACY_ROWS.flatMap((row) =>
+      (["sensitive", "zdr"] as const).map((filter) => privacyReason(row, filter)),
+    ),
+  };
+  const banned: { label: string; pattern: RegExp }[] = [
+    { label: "square bracket", pattern: /[\[\]]/ },
+    { label: "internal Korean status label", pattern: /확인됨|출처 의존|미확인|문서 상충|연구 보고서/ },
+    { label: "internal English status label", pattern: /\b(?:confirmed|unverified|source-dependent|docs? conflict|research reports?|verification tag)\b/i },
+  ];
+  const offenders: string[] = [];
+  const walk = (value: unknown, path: string) => {
+    if (typeof value === "string") {
+      for (const { label, pattern } of banned) {
+        if (pattern.test(value)) offenders.push(`${path} [${label}]: ${value}`);
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => walk(item, `${path}[${index}]`));
+      return;
+    }
+    if (value && typeof value === "object") {
+      for (const [key, child] of Object.entries(value)) walk(child, `${path}.${key}`);
+    }
+  };
+  walk(displayData, "displayData");
+  assert.deepEqual(offenders, []);
+  // Internal tag identifiers stay machine-readable and never carry Korean status labels.
+  const allowedTags = new Set(["official", "public", "needs-verification", "sources-differ"]);
+  assert.ok(PRIVACY_ROWS.every((row) => allowedTags.has(row.tag)));
+  assert.ok(PRIVACY_ROWS.every((row) => !/[가-힣]/.test(row.tag)));
+  assert.ok(PRIVACY_ROWS.some((row) => row.tag === "sources-differ"));
 });
 
 test("Token Pass $5 keeps the 5h $10/$20 ambiguity visible in status and percentages", () => {

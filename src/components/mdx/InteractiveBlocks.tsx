@@ -845,16 +845,16 @@ export function CostLab({
             ) : null}
             <p className={styles.assumption}>
               {tr(
-                "사용량 가정: dev.to 중량 프로필, 실제와 다름 [출처 의존: 사용량 가정] · 캐시 쓰기 20M은 DeepSeek에서 입력가로 가정",
-                "Usage assumption: dev.to heavy profile, not actual usage [source-dependent usage assumption] · 20M cache write is assumed at input rate for DeepSeek",
+                "사용량 가정: dev.to 중량 프로필 기준이며 실제 사용량과 다릅니다 · 캐시 쓰기 20M은 DeepSeek에서 입력가로 가정",
+                "Usage assumption: dev.to heavy profile, not actual usage · 20M cache write is assumed at input rate for DeepSeek",
               )}
             </p>
           </div>
 
           <p className={styles.noteStrong}>
             {tr(
-              "DeepSeek 공식 API는 중국 서버·학습 가능성이 있어 민감 코드에는 부적합합니다. 민감 코드는 P4(프라이버시) 경로를 사용하세요.",
-              "DeepSeek official API is China-hosted and may train on inputs, so it is unsuitable for sensitive code. Use a P4 (privacy) path for sensitive code.",
+              "DeepSeek 공식 API는 중국 서버·학습 가능성이 있어 민감 코드에는 부적합합니다. 민감 코드는 4편에서 다룬 프라이버시·ZDR 경로를 사용하세요.",
+              "DeepSeek official API is China-hosted and may train on inputs, so it is unsuitable for sensitive code. Use the privacy/ZDR path covered in part 4 for sensitive code.",
             )}
           </p>
 
@@ -1056,7 +1056,7 @@ export function CostLab({
                 <tr key={item.id}>
                   <th scope="row">{item.name}</th>
                   <td>$10</td>
-                  <td>{tr("문서 상충", "Docs conflict")}</td>
+                  <td>{tr("자료마다 다름", "Sources differ")}</td>
                   <td>{tr("$18 또는 $10", "$18 or $10")}</td>
                   <td>{tr("$55 또는 $30 (7일)", "$55 or $30 (7d)")}</td>
                   <td>{L(item.reason)}</td>
@@ -1122,11 +1122,11 @@ export type PrivacyBadgeMatrixProps = {
 
 function tagClass(tag: PrivacyRow["tag"]): string {
   switch (tag) {
-    case "확인됨":
+    case "official":
       return styles.tagEmerald;
-    case "출처 의존":
+    case "public":
       return styles.tagAmber;
-    case "문서 상충":
+    case "sources-differ":
       return styles.tagRose;
     default:
       return styles.tagSlate;
@@ -1135,14 +1135,14 @@ function tagClass(tag: PrivacyRow["tag"]): string {
 
 function tagLabel(tag: PrivacyRow["tag"], tr: (ko: string, en: string) => string): string {
   switch (tag) {
-    case "확인됨":
-      return tr("확인됨", "Confirmed");
-    case "출처 의존":
-      return tr("출처 의존", "Source-dependent");
-    case "문서 상충":
-      return tr("문서 상충", "Docs conflict");
+    case "official":
+      return tr("공식 문서 기준", "Official docs");
+    case "public":
+      return tr("공개 자료 기준", "Public sources");
+    case "sources-differ":
+      return tr("자료마다 다름", "Sources differ");
     default:
-      return tr("미확인", "Unverified");
+      return tr("확인 필요", "Needs verification");
   }
 }
 
@@ -1255,8 +1255,8 @@ export function PrivacyBadgeMatrix({
       <figcaption className={styles.caption}>
         {caption ??
           tr(
-            "기준일 2026-12-22 · 각 행의 검증 태그는 연구 보고서 기준(확인됨/출처 의존/미확인/문서 상충)이며 해당 행 ZDR 주장의 대표(지배적) 상태를 뜻합니다 · 세부 항목별 태그는 펼침 메모를 따릅니다 · ZDR 주장은 주체·범위·조건과 함께 읽어야 합니다",
-            "As of 2026-12-22 · each row's verification tag follows the research reports (confirmed / source-dependent / unverified / docs conflict) and represents the dominant status of that row's ZDR claim · per-item tags follow the expandable notes · read every ZDR claim with its subject, scope and conditions",
+            "기준일 2026-12-22 · 각 행은 해당 제공사의 ZDR 설명을 요약한 것이며, 세부 조건은 펼침 메모를 확인하세요 · ZDR 주장은 주체·범위·조건과 함께 읽어야 합니다",
+            "As of 2026-12-22 · each row summarizes the provider's ZDR description; see the expandable notes for detailed conditions · read every ZDR claim with its subject, scope and conditions",
           )}
       </figcaption>
     </figure>
@@ -1508,8 +1508,8 @@ export function MigrationPlanner({
         )}
         <p className={styles.assumption}>
           {tr(
-            "가정: 월 고정가, 세금·수수료·환율 제외, 프로모션·캡·실사용량에 따라 달라짐. 요금 인상·절감률을 보장하지 않으며 새 가격 사실은 P3/P4 범위만 사용합니다.",
-            "Assumptions: fixed monthly prices, taxes/fees/FX excluded, varies with promos, caps and actual usage. No rate or savings percentage is promised; no new price facts beyond P3/P4.",
+            "가정: 월 고정가, 세금·수수료·환율 제외, 프로모션·캡·실사용량에 따라 달라짐. 요금 인상·절감률을 보장하지 않으며 가격은 공식 문서와 공개 자료에서 확인된 범위만 사용합니다.",
+            "Assumptions: fixed monthly prices, taxes/fees/FX excluded, varies with promos, caps and actual usage. No rate or savings percentage is promised; prices use only figures from official docs and public sources.",
           )}
         </p>
       </div>

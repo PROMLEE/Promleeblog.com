@@ -462,7 +462,7 @@ export const BENCHMARKS: Benchmark[] = [
         model: { ko: "Codex + GPT-6.2 Astra", en: "Codex + GPT-6.2 Astra" },
         vendor: null,
         independent: 53,
-        independentNote: { ko: "AA(보고서 표기 그대로)", en: "AA (label as printed in report)" },
+        independentNote: { ko: "AA 표기 기준", en: "AA label as published" },
       },
       {
         id: "deepseek-harness-1214",
@@ -678,8 +678,8 @@ export const PLAN_COMPARE_ROWS: PlanCompareRow[] = [
     name: "OpenDesign Go",
     priceLabel: { ko: "$10/월", en: "$10/mo" },
     note: {
-      ko: "프로모·문서 상충: 캡 $18/$55 vs $10/$30, go 서브도메인 단가 상충 → 결제 화면 확인",
-      en: "Promo/docs conflict: caps $18/$55 vs $10/$30, go subdomain pricing conflicts → verify at checkout",
+      ko: "프로모·자료마다 다름: 캡 $18/$55 vs $10/$30, go 서브도메인 단가도 다름 → 결제 화면 확인",
+      en: "Promo/sources differ: caps $18/$55 vs $10/$30, go subdomain pricing differs → verify at checkout",
     },
     promoOrConflict: true,
   },
@@ -768,8 +768,8 @@ export const CAP_PLANS: CapPlan[] = [
       en: "Up to $100/mo value (boost) · 5h cap up to $20 · weekly cap up to $50 (per-model caps) · processing fee excluded",
     },
     caveat: {
-      ko: "처리 수수료 요율 미확인. ZDR(CMD_ZDR=1) 시 부스트 미적용 → 기본 $20. 1214 ZDR 포함 여부 미확인.",
-      en: "Processing fee rate unverified. Under ZDR (CMD_ZDR=1) the boost is dropped → base $20. Whether 1214 supports ZDR is unverified.",
+      ko: "처리 수수료 요율은 아직 공개되지 않았습니다. ZDR(CMD_ZDR=1) 시 부스트 미적용 → 기본 $20. 1214 ZDR 포함 여부도 확인되지 않았습니다.",
+      en: "Processing fee rate not published. Under ZDR (CMD_ZDR=1) the boost is dropped → base $20. Whether 1214 supports ZDR is not verified either.",
     },
   },
 ];
@@ -779,8 +779,8 @@ export const EXCLUDED_CAP_PLANS: { id: string; name: string; reason: LText }[] =
     id: "opendesign-go",
     name: "OpenDesign Go",
     reason: {
-      ko: "제외: 문서 상충 — 5h $18·7일 $55(0.42x) vs 5h $10·7일 $30(billing help). 결제 화면에서 캡 확인 필요.",
-      en: "Excluded: docs conflict — 5h $18 / 7d $55 (0.42x) vs 5h $10 / 7d $30 (billing help). Verify caps at checkout.",
+      ko: "제외: 자료마다 다름 — 5h $18·7일 $55(0.42x) vs 5h $10·7일 $30(billing help). 결제 화면에서 캡 확인 필요.",
+      en: "Excluded: sources differ — 5h $18 / 7d $55 (0.42x) vs 5h $10 / 7d $30 (billing help). Verify caps at checkout.",
     },
   },
 ];
@@ -897,7 +897,7 @@ export const CAP_DEFAULT_SPEND = { spend5h: 15, weekly: 30 } as const;
 
 export type PrivacyFilter = "all" | "sensitive" | "zdr";
 export type PrivacyCompat = "ok" | "caution" | "no";
-export type VerificationTag = "확인됨" | "출처 의존" | "미확인" | "문서 상충";
+export type VerificationTag = "official" | "public" | "needs-verification" | "sources-differ";
 
 export type PrivacyRow = {
   id: string;
@@ -931,7 +931,7 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "Token Pass 전용 키 사용(표준 키 자동 폴백 방지) + 팀 ZDR 토글 권장",
       en: "Use a Token Pass dedicated key (prevents standard-key fallback) + keep the team ZDR toggle on",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
         ko: "전용 키는 5h 캡에서 429, 월 소진 시 403으로 실패하며 폴백이 없습니다. 표준 키/OIDC 토큰은 AI Gateway 크레딧으로 자동 폴백되어 다른 제공사로 라우팅·과금될 수 있습니다.",
@@ -963,7 +963,7 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "제공사별 ZDR 토글 + (필요 시) Audited ZDR 유료 애드온 + No Fallback으로 폴백 차단",
       en: "Per-provider ZDR toggle + (if needed) paid Audited ZDR add-on + No Fallback to block fallback",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
         ko: "팀 전체 ZDR/Audited ZDR은 $0.10/1,000요청, No Fallback은 $0.20/1,000요청의 부가 요금이 있습니다. Standard 키 폴백을 켜 두면 ZDR 밖 제공사로 라우팅될 수 있습니다.",
@@ -995,11 +995,11 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "Global 리전 옵트인 + 1214 zdr 플래그 확인 + 2026-12-31 이후 계약 갱신 여부 확인",
       en: "Global region opt-in + verify the 1214 zdr flag + check contract renewal after 2026-12-31",
     },
-    tag: "출처 의존",
+    tag: "public",
     details: [
       {
-        ko: "OpenCode Console(종량제, 미국·EU)과 별개 상품입니다. #70897·#71643은 커뮤니티 이슈 보고이며, 실제 호스팅 국가·제공사와 12/31 이후 갱신 여부는 미확인입니다.",
-        en: "Separate product from OpenCode Console (usage-based, US/EU). #70897 and #71643 are community issue reports; actual hosting country/provider and renewal after 12/31 are unverified.",
+        ko: "OpenCode Console(종량제, 미국·EU)과 별개 상품입니다. #70897·#71643은 커뮤니티 이슈 보고이며, 실제 호스팅 국가·제공사와 12/31 이후 갱신 여부는 아직 확인되지 않았습니다.",
+        en: "Separate product from OpenCode Console (usage-based, US/EU). #70897 and #71643 are community issue reports; actual hosting country/provider and renewal after 12/31 are not yet verified.",
       },
       {
         ko: "계약은 매월 갱신되며 2026-12-31까지 유효하다고 공식 표에 적혀 있습니다.",
@@ -1027,7 +1027,7 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "유료 모델 사용 + 무료 모델·배치 예외 여부 확인",
       en: "Use paid models + check free-model/batch exceptions",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
         ko: "Go 구독과 별개인 종량제 게이트웨이(구 Zen)입니다. 크레딧 구매 시 수수료 4.6% + $0.31. 무료 모델은 OpenCode 전용이며 데이터 정책 예외가 있을 수 있습니다.",
@@ -1055,15 +1055,15 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "상류 제공사·리전 확인 불가 → DPA·약관 별도 확인 필요",
       en: "Upstream provider/region cannot be verified → review DPA/terms separately",
     },
-    tag: "출처 의존",
+    tag: "public",
     details: [
       {
-        ko: "공식 X(@OpenDesignHQ, 2026-10-21)가 '자사 측 ZDR은 지원하지만 모델 요청은 상류 제공사로 가며 그들의 보존 정책이 적용되고 엔드투엔드 ZDR 약속은 아니다'라고 밝혔습니다 [출처 의존].",
-        en: "Official X (@OpenDesignHQ, 2026-10-21) states it supports company-side ZDR, but model requests go to upstream providers under their retention policies and this is not an end-to-end ZDR promise [source-dependent].",
+        ko: "공식 X(@OpenDesignHQ, 2026-10-21)가 '자사 측 ZDR은 지원하지만 모델 요청은 상류 제공사로 가며 그들의 보존 정책이 적용되고 엔드투엔드 ZDR 약속은 아니다'라고 밝혔습니다.",
+        en: "Official X (@OpenDesignHQ, 2026-10-21) states it supports company-side ZDR, but model requests go to upstream providers under their retention policies and this is not an end-to-end ZDR promise.",
       },
       {
-        ko: "go.open-design.ai의 'Prompt Storage Zero' 문구는 공식 요금표·프라이버시 정책에 동일 문구가 없습니다 [출처 의존]. 서버 위치는 [미확인]입니다.",
-        en: "The 'Prompt Storage Zero' wording on go.open-design.ai does not appear in the official pricing/privacy docs [source-dependent]. Server location is unverified.",
+        ko: "go.open-design.ai의 'Prompt Storage Zero' 문구는 공식 요금표·프라이버시 정책에 동일 문구가 없습니다. 서버 위치는 아직 공개되지 않았습니다.",
+        en: "The 'Prompt Storage Zero' wording on go.open-design.ai does not appear in the official pricing/privacy docs. Server location has not been published.",
       },
     ],
     compat: { sensitive: "no", zdr: "no" },
@@ -1087,11 +1087,11 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "CLI `CMD_ZDR=1` 또는 API `x-cmd-zdr: 1` (ZDR 불가 시 422 실패, 폴백 없음)",
       en: "CLI `CMD_ZDR=1` or API `x-cmd-zdr: 1` (fails 422 when no ZDR provider, no fallback)",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
-        ko: "ZDR 시 부스트가 적용되지 않아 GOAT $100 → 기본 $20 한도로 내려갑니다. DeepSeek 1214 ZDR 포함 여부는 [미확인]이며 처리 수수료 요율도 [미확인]입니다.",
-        en: "Under ZDR the boost is dropped, so GOAT falls from $100 to the $20 base limit. Whether DeepSeek 1214 supports ZDR is unverified, as is the processing-fee rate.",
+        ko: "ZDR 시 부스트가 적용되지 않아 GOAT $100 → 기본 $20 한도로 내려갑니다. DeepSeek 1214 ZDR 포함 여부는 아직 확인되지 않았으며 처리 수수료 요율도 공개되지 않았습니다.",
+        en: "Under ZDR the boost is dropped, so GOAT falls from $100 to the $20 base limit. Whether DeepSeek 1214 supports ZDR is not yet verified, and the processing-fee rate is not published either.",
       },
       {
         ko: "2026-12-23 00:00 UTC부터 GOAT/Pro/Max Provider API는 세션 ID 헤더가 없으면 400(session_id_required)입니다. 오픈모델은 Vercel·Cloudflare·OpenRouter 경유이며 실질 보존은 최종 상류에 달림.",
@@ -1119,7 +1119,7 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "`provider.zdr: true` + ZDR 엔드포인트 핀 + 필요 시 계정 ZDR 설정",
       en: "`provider.zdr: true` + pin a ZDR endpoint + account ZDR setting if needed",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
         ko: "프롬프트 캐싱은 ZDR 위반으로 보지 않아 캐시 허용 엔드포인트로 라우팅될 수 있습니다. BYOK 키도 계정 ZDR/데이터 정책을 우회하지 못하며, 키에 ZDR 선언을 해도 OpenRouter는 검증하지 않습니다.",
@@ -1148,10 +1148,10 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       en: "Servers in the People's Republic of China",
     },
     requiredSetting: {
-      ko: "민감 코드·고객 데이터 사용 금지 → P4의 다른 경로 사용",
-      en: "Do not use for sensitive code/customer data → use another P4 path",
+      ko: "민감 코드·고객 데이터 사용 금지 → ZDR을 지원하는 다른 경로 사용",
+      en: "Do not use for sensitive code/customer data → use another ZDR-capable path",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
         ko: "프라이버시 정책상 옵트아웃 권리가 있으나 중국 서버·데이터 주권 리스크는 별개입니다. 민감 코드에는 부적합합니다.",
@@ -1168,18 +1168,18 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       en: "Model page claims 'Zero retention' vs Vercel AI Gateway ZDR table says 'No' — sources conflict.",
     },
     training: {
-      ko: "문서 상충으로 미확인",
-      en: "Unverified due to conflicting docs",
+      ko: "자료마다 달라 확인이 필요합니다",
+      en: "Sources differ; needs verification",
     },
     region: {
-      ko: "미국(자사 표기 기준, 세부 미확인)",
-      en: "US (per vendor page; details unverified)",
+      ko: "미국(자사 표기 기준, 세부 사항 확인 필요)",
+      en: "US (per vendor page; details need verification)",
     },
     requiredSetting: {
       ko: "가입 전 약관·ZDR 범위 직접 확인 필요",
       en: "Verify terms and ZDR scope directly before signing up",
     },
-    tag: "문서 상충",
+    tag: "sources-differ",
     details: [
       {
         ko: "Vercel 표에는 No, DeepInfra 모델 페이지에는 Zero retention·fp8 표기가 있습니다. 51% 프로모션 종료일은 미공개입니다. 민감 코드 경로로 확정하기 전 추가 확인이 필요합니다.",
@@ -1207,11 +1207,11 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "Vercel ZDR 토글 + Fireworks 약관·ZDR 범위 직접 확인",
       en: "Vercel ZDR toggle + verify Fireworks terms/ZDR scope directly",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
         ko: "Vercel 표에서 ZDR=Yes인 것은 확인되지만 Fireworks 자체 계약 조건은 별도 확인이 필요합니다. Standard $0.15/$0.60, US 엔드포인트 $0.1875/$0.75입니다.",
-        en: "ZDR=Yes in Vercel's table is confirmed, but Fireworks' own contract terms need separate verification. Standard $0.15/$0.60; US endpoint $0.1875/$0.75.",
+        en: "Vercel's table lists ZDR=Yes, but Fireworks' own contract terms need separate verification. Standard $0.15/$0.60; US endpoint $0.1875/$0.75.",
       },
     ],
     compat: { sensitive: "ok", zdr: "ok" },
@@ -1235,11 +1235,11 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
       ko: "Vercel ZDR 토글 + Together 약관·ZDR 범위 직접 확인",
       en: "Vercel ZDR toggle + verify Together terms/ZDR scope directly",
     },
-    tag: "확인됨",
+    tag: "official",
     details: [
       {
         ko: "Vercel 표 ZDR=Yes는 확인되지만 자체 계약 조건은 별도 확인이 필요합니다. 1214는 FP4 양자화로 표기되며 표준 $0.24/$0.96, US-only $0.30/$1.20입니다.",
-        en: "ZDR=Yes in Vercel's table is confirmed, but its own contract terms need separate verification. 1214 is listed as FP4 quantized; standard $0.24/$0.96, US-only $0.30/$1.20.",
+        en: "Vercel's table lists ZDR=Yes, but its own contract terms need separate verification. 1214 is listed as FP4 quantized; standard $0.24/$0.96, US-only $0.30/$1.20.",
       },
     ],
     compat: { sensitive: "ok", zdr: "ok" },
@@ -1367,7 +1367,7 @@ export const MIGRATION_PERSONAS: Record<PersonaId, Persona> = {
     ],
     caveats: [
       { ko: "OpenCode Go는 DeepSeek 1214 사용 시 Global 리전 옵트인 필요, ZDR 계약 2026-12-31까지, zdr 플래그 변동 보고.", en: "OpenCode Go needs Global region opt-in for DeepSeek 1214, the ZDR contract runs only through 2026-12-31, and the zdr flag has been reported unstable." },
-      { ko: "Command Code GOAT + CMD_ZDR=1은 조건부: 1214 ZDR 포함 여부 [미확인], ZDR 시 $100 → $20 기본 한도, 처리 수수료 요율 미확인.", en: "Command Code GOAT + CMD_ZDR=1 is conditional: 1214 ZDR support is unverified, ZDR drops $100 → $20 base, processing-fee rate unverified." },
+      { ko: "Command Code GOAT + CMD_ZDR=1은 조건부: 1214 ZDR 포함 여부는 확인 필요, ZDR 시 $100 → $20 기본 한도, 처리 수수료 요율은 공개되지 않았습니다.", en: "Command Code GOAT + CMD_ZDR=1 is conditional: 1214 ZDR support needs verification, ZDR drops $100 → $20 base, processing-fee rate not published." },
       { ko: "Vercel Token Pass $5는 5h 캡이 $10 또는 $20으로 불명확하고 Wafer 단일·환불 없음.", en: "Vercel Token Pass $5 has an unclear 5h cap ($10 or $20), Wafer-only serving and no refunds." },
     ],
   },
@@ -1422,7 +1422,7 @@ export const MIGRATION_PERSONAS: Record<PersonaId, Persona> = {
     ],
     caveats: [
       { ko: "OpenDesign은 자사 측 ZDR만 주장하며 엔드투엔드 ZDR이 아닙니다(공식 X). 서버 위치·라우팅 비공개 → 회사 민감 코드 경로로는 부적합.", en: "OpenDesign claims company-side ZDR only and is not end-to-end ZDR (official X). Server location/routing unpublished → unsuitable for company-sensitive code." },
-      { ko: "캡 문서 상충: 5h $18·7일 $55 vs 5h $10·7일 $30, go.open-design.ai 단가도 상충 → 결제 화면 확인. 월 크레딧 이월 없음.", en: "Cap docs conflict: 5h $18 / 7d $55 vs 5h $10 / 7d $30, and go.open-design.ai pricing conflicts → verify at checkout. Monthly credits do not roll over." },
+      { ko: "캡은 자료마다 다름: 5h $18·7일 $55 vs 5h $10·7일 $30, go.open-design.ai 단가도 자료마다 다름 → 결제 화면 확인. 월 크레딧 이월 없음.", en: "Caps differ by source: 5h $18 / 7d $55 vs 5h $10 / 7d $30, and go.open-design.ai pricing also differs → verify at checkout. Monthly credits do not roll over." },
     ],
   },
 };
