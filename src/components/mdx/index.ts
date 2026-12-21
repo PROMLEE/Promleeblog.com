@@ -50,6 +50,19 @@ import {
   type CoupangNoticeProps,
   type CoupangCardProps,
 } from "./CoupangBlocks";
+import { createElement } from "react";
+import {
+  LimitClock,
+  BenchmarkLens,
+  CostLab,
+  PrivacyBadgeMatrix,
+  MigrationPlanner,
+  type LimitClockProps,
+  type BenchmarkLensProps,
+  type CostLabProps,
+  type PrivacyBadgeMatrixProps,
+  type MigrationPlannerProps,
+} from "./InteractiveBlocks";
 
 export const Components = (isDev?: boolean, locale: Locale = "ko") => {
   return {
@@ -95,6 +108,16 @@ export const Components = (isDev?: boolean, locale: Locale = "ko") => {
       CoupangNotice({ ...props, locale }),
     CoupangCard: (props: Omit<CoupangCardProps, "locale">) =>
       CoupangCard({ ...props, locale }),
+    LimitClock: (props: Omit<LimitClockProps, "locale">) =>
+      createElement(LimitClock, { ...props, locale }),
+    BenchmarkLens: (props: Omit<BenchmarkLensProps, "locale">) =>
+      createElement(BenchmarkLens, { ...props, locale }),
+    CostLab: (props: Omit<CostLabProps, "locale">) =>
+      createElement(CostLab, { ...props, locale }),
+    PrivacyBadgeMatrix: (props: Omit<PrivacyBadgeMatrixProps, "locale">) =>
+      createElement(PrivacyBadgeMatrix, { ...props, locale }),
+    MigrationPlanner: (props: Omit<MigrationPlannerProps, "locale">) =>
+      createElement(MigrationPlanner, { ...props, locale }),
     ...(isDev ? AdSlotsDev : AdSlots),
   };
 };
