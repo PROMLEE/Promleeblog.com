@@ -1,4 +1,5 @@
 import { rehypeHeadingAliases } from "@/lib/i18n/heading-aliases";
+import { rehypeTableMerge } from "@/lib/mdx/table-merge";
 import React from "react";
 import { atag } from "@/components/mdx/defaulttags";
 import {
@@ -52,6 +53,7 @@ export const MdxBody = async ({
         mdxOptions: {
           remarkPlugins: [remarkGfm, remarkBreaks, remarkMath],
           rehypePlugins: [
+            rehypeTableMerge,
             [rehypePrettyCode],
             [
               rehypeKatex,

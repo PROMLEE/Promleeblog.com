@@ -156,24 +156,6 @@ export const litag = ({ id, children }: Props) => {
     </li>
   );
 };
-export const thtag = ({ children }: Props) => {
-  return (
-    <th
-      className={
-        "border-third bg-foreground text-text-foreground border p-1 text-center font-normal"
-      }
-    >
-      {children}
-    </th>
-  );
-};
-export const tdtag = ({ children }: Props) => {
-  return (
-    <th className={"border-third border text-center font-normal"}>
-      {children}
-    </th>
-  );
-};
 // export const codetag = ({ children,  }: Props) => {
 //   return <code className={"dark:text-white dark:text-black "}>{children}</code>;
 // };

@@ -1,0 +1,151 @@
+.wrap {
+  position: relative;
+  max-width: 100%;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid rgba(var(--third), 0.8);
+  border-radius: 12px;
+  background: rgba(var(--foreground), 0.55);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 6px 18px rgba(15, 23, 42, 0.05);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--third), 0.9) transparent;
+}
+
+:global(.dark) .wrap {
+  border-color: rgba(var(--third), 0.42);
+  background: rgba(var(--foreground), 0.32);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.wrap:focus-visible {
+  outline: 2px solid rgb(var(--third));
+  outline-offset: 2px;
+}
+
+.wrap::-webkit-scrollbar {
+  height: 8px;
+}
+
+.wrap::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(var(--third), 0.8);
+}
+
+.wrap .table {
+  width: 100%;
+  min-width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 0.94em;
+  line-height: 1.65;
+  text-align: left;
+  color: rgb(var(--text-foreground));
+}
+
+.wrap .table caption {
+  caption-side: bottom;
+  margin: 0;
+  padding: 0.65em 0.95em;
+  border: 0;
+  color: rgb(var(--text));
+  font-size: 0.86em;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.wrap .table thead {
+  border-bottom: 0;
+  background: rgba(var(--third), 0.3);
+}
+
+:global(.dark) .wrap .table thead {
+  background: rgba(var(--third), 0.16);
+}
+
+.wrap .table tr {
+  border: 0;
+  transition: background-color 0.15s ease;
+}
+
+.wrap .table tbody tr:nth-child(even) {
+  background: rgba(var(--text), 0.04);
+}
+
+:global(.dark) .wrap .table tbody tr:nth-child(even) {
+  background: rgba(var(--text), 0.08);
+}
+
+.wrap .table tbody tr:hover {
+  background: rgba(var(--third), 0.2);
+}
+
+:global(.dark) .wrap .table tbody tr:hover {
+  background: rgba(var(--third), 0.14);
+}
+
+.wrap .table th,
+.wrap .table td {
+  min-width: 4.2em;
+  padding: 0.62em 0.9em;
+  border-bottom: 1px solid rgba(var(--third), 0.55);
+  color: rgb(var(--text-foreground));
+  font-weight: 400;
+  vertical-align: top;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:global(.dark) .wrap .table th,
+:global(.dark) .wrap .table td {
+  border-bottom-color: rgba(var(--third), 0.35);
+}
+
+.wrap .table thead th {
+  padding-top: 0.68em;
+  padding-bottom: 0.68em;
+  border-bottom: 1px solid rgba(var(--third), 0.9);
+  background: transparent;
+  color: rgb(var(--text-foreground));
+  font-size: 0.92em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+:global(.dark) .wrap .table thead th {
+  border-bottom-color: rgba(var(--third), 0.55);
+}
+
+.wrap .table tbody th {
+  font-weight: 600;
+}
+
+.wrap .table tbody tr:last-child th,
+.wrap .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.wrap .table th[rowspan],
+.wrap .table td[rowspan] {
+  vertical-align: middle;
+}
+
+.alignLeft {
+  text-align: left;
+}
+
+.alignCenter {
+  text-align: center;
+}
+
+.alignRight {
+  text-align: right;
+}

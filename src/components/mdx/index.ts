@@ -9,8 +9,6 @@ import {
   litag,
   btag,
   ptag,
-  thtag,
-  tdtag,
   brtag,
   emtag,
   // codetag,
@@ -33,6 +31,16 @@ import {
 } from "@/components/mdx/customtags";
 import Pre from "./pretags";
 import StoreCards from "./StoreCards";
+import {
+  MdxTable,
+  MdxThead,
+  MdxTbody,
+  MdxTfoot,
+  MdxTr,
+  MdxTh,
+  MdxTd,
+  MdxCaption,
+} from "./TableBlocks";
 import {
   KpiGrid,
   KpiCard,
@@ -64,6 +72,13 @@ import {
   type MigrationPlannerProps,
 } from "./InteractiveBlocks";
 
+const tableScrollLabels: Record<Locale, string> = {
+  ko: "가로로 스크롤할 수 있는 표",
+  en: "Horizontally scrollable table",
+  ja: "横スクロール可能な表",
+  zh: "可横向滚动的表格",
+};
+
 export const Components = (isDev?: boolean, locale: Locale = "ko") => {
   return {
     h1: h1tag,
@@ -74,8 +89,18 @@ export const Components = (isDev?: boolean, locale: Locale = "ko") => {
     ol: oltag,
     li: litag,
     ul: ultag,
-    th: thtag,
-    td: tdtag,
+    table: (props: Parameters<typeof MdxTable>[0]) =>
+      createElement(MdxTable, {
+        ...props,
+        scrollLabel: tableScrollLabels[locale],
+      }),
+    thead: MdxThead,
+    tbody: MdxTbody,
+    tfoot: MdxTfoot,
+    tr: MdxTr,
+    th: MdxTh,
+    td: MdxTd,
+    caption: MdxCaption,
     strong: btag,
     b: btag,
     p: ptag,
